@@ -67,18 +67,18 @@ final class GLTFDocument {
                 if type == 0x004E_4942 { glbBin = fileData.subdata(in: s..<e) }
                 off = e
             }
-            guard let jj = j else { throw DocError.message("GLB に JSON がありません") }
+            guard let jj = j else { throw DocError.message(loc("GLB に JSON がありません")) }
             jsonData = jj
         }
         guard let root = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
-            throw DocError.message("glTF の JSON を読めません")
+            throw DocError.message(loc("glTF の JSON を読めません"))
         }
         json = root
         buffers = []
         for b in GLTFDocument.dicts(root["buffers"]) {
             if let uri = b["uri"] as? String {
                 guard let d = GLTFDocument.loadURI(uri, base: url.deletingLastPathComponent()) else {
-                    throw DocError.message("バッファを読めません: \(uri)")
+                    throw DocError.message(loc("バッファを読めません: \(uri)"))
                 }
                 buffers.append(d)
             } else {
@@ -252,7 +252,7 @@ final class GLTFDocument {
             var n = ns[k]
             let kids = children(of: n).filter { ns.indices.contains($0) }
             n.removeValue(forKey: "children")
-            if let name = n["name"] as? String { n["name"] = name + " (コピー)" }
+            if let name = n["name"] as? String { n["name"] = name + loc(" (コピー)") }
             let newIndex = ns.count
             ns.append(n)
             let newKids = kids.map { copy($0) }
@@ -443,7 +443,7 @@ final class GLTFDocument {
         guard imgs.indices.contains(i) else { return "?" }
         if let n = imgs[i]["name"] as? String, !n.isEmpty { return n }
         if let u = imgs[i]["uri"] as? String, !u.hasPrefix("data:") { return (u as NSString).lastPathComponent }
-        return "画像 \(i)"
+        return loc("画像 \(i)")
     }
 
     /// 画像ファイルを取り込み、新しいテクスチャ番号を返す (画像はバイナリに埋め込む)
@@ -581,7 +581,7 @@ final class GLTFDocument {
         var ms = meshes
         guard ms.indices.contains(mi) else { return mi }
         var copy = ms[mi]
-        copy["name"] = ((copy["name"] as? String) ?? "mesh") + " (変形用)"
+        copy["name"] = ((copy["name"] as? String) ?? "mesh") + loc(" (変形用)")
         ms.append(copy)
         setArray("meshes", ms)
         updateNode(i) { $0["mesh"] = ms.count - 1 }
@@ -657,11 +657,11 @@ final class GLTFDocument {
     func addLight(type: String, position: SIMD3<Double>, forward: SIMD3<Double>, intensity: Double) -> Int {
         var ls = lights
         var l: [String: Any] = ["type": type, "color": [1.0, 1.0, 1.0], "intensity": intensity,
-                                "name": type == "directional" ? "平行光源" : (type == "spot" ? "スポットライト" : "点光源")]
+                                "name": type == "directional" ? loc("平行光源") : (type == "spot" ? loc("スポットライト") : loc("点光源"))]
         if type == "spot" { l["spot"] = ["innerConeAngle": 0.0, "outerConeAngle": Double.pi / 6] }
         ls.append(l)
         setLights(ls)
-        let ni = addNode(name: l["name"] as? String ?? "光源", mesh: nil, translation: position, parent: nil)
+        let ni = addNode(name: l["name"] as? String ?? loc("光源"), mesh: nil, translation: position, parent: nil)
         updateNode(ni) { n in
             n["extensions"] = ["KHR_lights_punctual": ["light": ls.count - 1]]
             let q = GLTFDocument.lookRotation(forward: forward)
@@ -673,10 +673,10 @@ final class GLTFDocument {
     /// カメラ (視点) ノードを追加。eye から target を見る
     func addCamera(eye: SIMD3<Double>, target: SIMD3<Double>, yfovDegrees: Double) -> Int {
         var cs = cameras
-        cs.append(["type": "perspective", "name": "カメラ \(cs.count + 1)",
+        cs.append(["type": "perspective", "name": loc("カメラ \(cs.count + 1)"),
                    "perspective": ["yfov": yfovDegrees * .pi / 180, "znear": 0.01, "aspectRatio": 16.0 / 9.0]])
         setArray("cameras", cs)
-        let ni = addNode(name: "カメラ \(cs.count)", mesh: nil, translation: eye, parent: nil)
+        let ni = addNode(name: loc("カメラ \(cs.count)"), mesh: nil, translation: eye, parent: nil)
         updateNode(ni) { n in
             n["camera"] = cs.count - 1
             let q = GLTFDocument.lookRotation(forward: target - eye)
@@ -701,7 +701,7 @@ final class GLTFDocument {
         // JSON を深いコピー (元の文書を書き換えないため)
         let copyData = try JSONSerialization.data(withJSONObject: json)
         guard var out = try JSONSerialization.jsonObject(with: copyData) as? [String: Any] else {
-            throw DocError.message("JSON のコピーに失敗")
+            throw DocError.message(loc("JSON のコピーに失敗"))
         }
         var bin = Data()
         func align4() { while bin.count % 4 != 0 { bin.append(0) } }
@@ -807,19 +807,19 @@ final class GLTFDocument {
         for i in 0..<meshes.count { triangles += triangleCount(mesh: i) }
         let asset = GLTFDocument.dict(json["asset"]) ?? [:]
         var rows: [(String, String)] = [
-            ("ファイル", sourceURL.lastPathComponent),
-            ("glTF 版", asset["version"] as? String ?? "?"),
-            ("作成ツール", asset["generator"] as? String ?? "-"),
-            ("ノード", "\(nodes.count)"),
-            ("メッシュ", "\(meshes.count)"),
-            ("三角形", "\(triangles)"),
-            ("材質", "\(materials.count)"),
-            ("テクスチャ", "\(array("textures").count)"),
-            ("画像", "\(array("images").count)"),
-            ("アニメーション", "\(array("animations").count) (保存時もそのまま残ります)"),
+            (loc("ファイル"), sourceURL.lastPathComponent),
+            (loc("glTF 版"), asset["version"] as? String ?? "?"),
+            (loc("作成ツール"), asset["generator"] as? String ?? "-"),
+            (loc("ノード"), "\(nodes.count)"),
+            (loc("メッシュ"), "\(meshes.count)"),
+            (loc("三角形"), "\(triangles)"),
+            (loc("材質"), "\(materials.count)"),
+            (loc("テクスチャ"), "\(array("textures").count)"),
+            (loc("画像"), "\(array("images").count)"),
+            (loc("アニメーション"), loc("\(array("animations").count) (保存時もそのまま残ります)")),
         ]
-        if let ext = json["extensionsUsed"] as? [String], !ext.isEmpty { rows.append(("拡張機能", ext.joined(separator: "\n"))) }
-        if let c = asset["copyright"] as? String { rows.append(("著作権", c)) }
+        if let ext = json["extensionsUsed"] as? [String], !ext.isEmpty { rows.append((loc("拡張機能"), ext.joined(separator: "\n"))) }
+        if let c = asset["copyright"] as? String { rows.append((loc("著作権"), c)) }
         return rows
     }
 }

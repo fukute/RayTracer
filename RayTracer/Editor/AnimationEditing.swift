@@ -373,12 +373,12 @@ extension EditorState {
             let times = AnimEval.keyTimes(of: l)
             if wanted(.light(i), hasKeys: !times.isEmpty) {
                 let n = EditorCatalog.lights.first { $0.0 == l.type }?.1 ?? l.type
-                out.append(TimelineTrack(selection: .light(i), name: "光源: \(n)", times: times))
+                out.append(TimelineTrack(selection: .light(i), name: loc("光源: \(n)"), times: times))
             }
         }
         let ct = AnimEval.keyTimes(of: scene.camera)
         if wanted(.camera, hasKeys: !ct.isEmpty) {
-            out.append(TimelineTrack(selection: .camera, name: "カメラ", times: ct))
+            out.append(TimelineTrack(selection: .camera, name: loc("カメラ"), times: ct))
         }
         return out
     }

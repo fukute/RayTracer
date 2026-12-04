@@ -72,22 +72,22 @@ final class MetalPathTracer {
     private var texArray: MTLTexture?
 
     init() throws {
-        guard let dev = MTLCreateSystemDefaultDevice() else { throw GPUError.message("Metal に対応した GPU が見つかりません") }
+        guard let dev = MTLCreateSystemDefaultDevice() else { throw GPUError.message(loc("Metal に対応した GPU が見つかりません")) }
         device = dev
-        guard let q = dev.makeCommandQueue() else { throw GPUError.message("GPU の命令キューを作れません") }
+        guard let q = dev.makeCommandQueue() else { throw GPUError.message(loc("GPU の命令キューを作れません")) }
         queue = q
         let lib: MTLLibrary
         do {
             lib = try dev.makeLibrary(source: MetalShaders.source, options: nil)
         } catch {
-            throw GPUError.message("シェーダのコンパイルに失敗: \(error.localizedDescription)")
+            throw GPUError.message(loc("シェーダのコンパイルに失敗: \(error.localizedDescription)"))
         }
         guard let f1 = lib.makeFunction(name: "pathTrace"), let f2 = lib.makeFunction(name: "auxPass") else {
-            throw GPUError.message("シェーダの関数が見つかりません")
+            throw GPUError.message(loc("シェーダの関数が見つかりません"))
         }
         tracePipeline = try dev.makeComputePipelineState(function: f1)
         auxPipeline = try dev.makeComputePipelineState(function: f2)
-        print("🟢 GPU: \(dev.name) を使用")
+        print(loc("🟢 GPU: \(dev.name) を使用"))
     }
 
     var deviceName: String { device.name }
@@ -109,12 +109,12 @@ final class MetalPathTracer {
             try uploadGeometry(w)
             geometryKey = animated ? nil : 0
             world = w
-            log(String(format: "   GPU: 三角形 %ld 個 (準備 %.1f 秒)", w.triangleCount, Date().timeIntervalSince(t0)))
+            log(String(format: loc("   GPU: 三角形 %ld 個 (準備 %.1f 秒)"), w.triangleCount, Date().timeIntervalSince(t0)))
             try uploadMaterials(w.materials)
         }
         _ = world
         guard let nodeBuf = nodeBuf, let triBuf = triBuf, let shadeBuf = shadeBuf, let matBuf = matBuf,
-              let texArray = texArray else { throw GPUError.message("GPU 用のデータを作れません") }
+              let texArray = texArray else { throw GPUError.message(loc("GPU 用のデータを作れません")) }
 
         var lights = packLights(loader.sceneFile.lights, time: time)
         if lights.isEmpty { lights.append(GPULight(pos: SIMD4(0, 0, 0, 4), dir: .zero, color: .zero, spot: .zero)) }
@@ -128,7 +128,7 @@ final class MetalPathTracer {
         guard let accum = device.makeBuffer(length: n * 16, options: .storageModeShared),
               let stats = device.makeBuffer(length: n * 16, options: .storageModeShared),
               let active = device.makeBuffer(length: n * 4, options: .storageModeShared) else {
-            throw GPUError.message("GPU のメモリが足りません")
+            throw GPUError.message(loc("GPU のメモリが足りません"))
         }
         memset(accum.contents(), 0, n * 16)
         memset(stats.contents(), 0, n * 16)
@@ -163,7 +163,7 @@ final class MetalPathTracer {
                 cb.addCompletedHandler { _ in c.resume() }
                 cb.commit()
             }
-            if let e = cb.error { throw GPUError.message("GPU の実行エラー: \(e.localizedDescription)") }
+            if let e = cb.error { throw GPUError.message(loc("GPU の実行エラー: \(e.localizedDescription)")) }
         }
 
         // ---- ノイズ除去用の補助情報 ----
@@ -171,7 +171,7 @@ final class MetalPathTracer {
         if options.denoise {
             guard let albBuf = device.makeBuffer(length: n * 16, options: .storageModeShared),
                   let nrmBuf = device.makeBuffer(length: n * 16, options: .storageModeShared),
-                  let cb = queue.makeCommandBuffer() else { throw GPUError.message("補助バッファを作れません") }
+                  let cb = queue.makeCommandBuffer() else { throw GPUError.message(loc("補助バッファを作れません")) }
             encode(auxPipeline, cb, outputs: [albBuf, nrmBuf], uniforms: U)
             try await run(cb)
             let a = albBuf.contents().bindMemory(to: SIMD4<Float>.self, capacity: n)
@@ -243,7 +243,7 @@ final class MetalPathTracer {
             }
             lin = Denoiser.denoise(color: lin, aux: a, variance: vars, width: W, height: H)
         }
-        log(String(format: "   GPU: %d サンプル / %.1f 秒", done, Date().timeIntervalSince(t0)))
+        log(String(format: loc("   GPU: %d サンプル / %.1f 秒"), done, Date().timeIntervalSince(t0)))
         return PathTracingEngine.makeImage(linear: lin, width: W, height: H, settings: settings)
     }
 
@@ -290,7 +290,7 @@ final class MetalPathTracer {
         guard let nb = device.makeBuffer(bytes: gpuNodes, length: MemoryLayout<GPUNode>.stride * gpuNodes.count, options: .storageModeShared),
               let tb = device.makeBuffer(bytes: tris, length: MemoryLayout<GPUTri>.stride * tris.count, options: .storageModeShared),
               let sb = device.makeBuffer(bytes: shade, length: MemoryLayout<GPUShade>.stride * shade.count, options: .storageModeShared) else {
-            throw GPUError.message("GPU のメモリが足りません (三角形 \(tris.count) 個)")
+            throw GPUError.message(loc("GPU のメモリが足りません (三角形 \(tris.count) 個)"))
         }
         nodeBuf = nb; triBuf = tb; shadeBuf = sb
         triangleCount = tris.count
@@ -403,7 +403,7 @@ final class MetalPathTracer {
         }
         if gpu.isEmpty { gpu.append(GPUMaterial()) }
         guard let mb = device.makeBuffer(bytes: gpu, length: MemoryLayout<GPUMaterial>.stride * gpu.count, options: .storageModeShared) else {
-            throw GPUError.message("材質のバッファを作れません")
+            throw GPUError.message(loc("材質のバッファを作れません"))
         }
         matBuf = mb
         texArray = try makeTextureArray(sources)
@@ -424,7 +424,7 @@ final class MetalPathTracer {
         // Apple シリコン (CPU と GPU がメモリを共有) は .shared。
         // Intel Mac の GPU (AMD / Intel) は共有テクスチャを作れないので .managed (CPU 側の写しを GPU へ送る)
         desc.storageMode = device.hasUnifiedMemory ? .shared : .managed
-        guard let tex = device.makeTexture(descriptor: desc) else { throw GPUError.message("テクスチャを作れません") }
+        guard let tex = device.makeTexture(descriptor: desc) else { throw GPUError.message(loc("テクスチャを作れません")) }
         var slices = [[UInt8]](repeating: [], count: count)
         let lock = NSLock()
         DispatchQueue.concurrentPerform(iterations: sources.count) { k in

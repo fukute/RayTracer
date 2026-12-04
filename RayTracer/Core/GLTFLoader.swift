@@ -90,9 +90,9 @@ enum GLTFLoader {
             let mesh = try a.instantiate(time: time, extras: &ex)
             extras?(ex)
             if time == 0 || !a.isAnimated {
-                print(String(format: "🚗 glTF 読み込み: %@  三角形 %ld  (%.1f 秒)%@",
+                print(String(format: loc("🚗 glTF 読み込み: %@  三角形 %ld  (%.1f 秒)%@"),
                              url.lastPathComponent, mesh.triangleCount, Date().timeIntervalSince(start),
-                             a.isAnimated ? String(format: "  アニメーション %.2f 秒", a.duration) : ""))
+                             a.isAnimated ? String(format: loc("  アニメーション %.2f 秒"), a.duration) : ""))
             }
             return mesh
         } catch LoadError.message(let m) {
@@ -133,12 +133,12 @@ enum GLTFLoader {
                     if type == 0x004E_4942 { glbBin = fileData.subdata(in: s..<e) }    // "BIN\0"
                     off = e
                 }
-                guard let j = json else { throw LoadError.message("GLB に JSON チャンクがありません") }
+                guard let j = json else { throw LoadError.message(loc("GLB に JSON チャンクがありません")) }
                 jsonData = j
             }
         }
         guard let root = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
-            throw LoadError.message("JSON を読めません")
+            throw LoadError.message(loc("JSON を読めません"))
         }
 
         // data: URI か、ファイルの相対パスを読む
@@ -155,7 +155,7 @@ enum GLTFLoader {
         var buffers: [Data] = []
         for b in dicts(root["buffers"]) {
             if let uri = b["uri"] as? String {
-                guard let d = loadURI(uri) else { throw LoadError.message("バッファを読めません: \(uri)") }
+                guard let d = loadURI(uri) else { throw LoadError.message(loc("バッファを読めません: \(uri)")) }
                 buffers.append(d)
             } else {
                 buffers.append(glbBin ?? Data())                    // GLB の BIN チャンク
@@ -297,7 +297,7 @@ enum GLTFLoader {
                 if v.offset + len <= v.data.count { data = v.data.subdata(in: v.offset..<(v.offset + len)) }
             }
             guard let d = data, let tex = RGBATexture(data: d, maxSize: options.maxTextureSize) else {
-                print("⚠️ glTF: 画像を読めません (images[\(ii)])")
+                print(loc("⚠️ glTF: 画像を読めません (images[\(ii)])"))
                 return
             }
             lock.lock(); decoded[ii] = tex; lock.unlock()
@@ -505,7 +505,7 @@ enum GLTFLoader {
             }
             asset.meshes.append(prims)
         }
-        if skipped > 0 { print("ℹ️ glTF: 三角形以外のプリミティブ \(skipped) 個を省略") }
+        if skipped > 0 { print(loc("ℹ️ glTF: 三角形以外のプリミティブ \(skipped) 個を省略")) }
 
         // アニメーション (sampler の時刻と値を読んでおく)
         let animsJ = dicts(root["animations"])
@@ -537,12 +537,12 @@ enum GLTFLoader {
                 asset.duration = max(asset.duration, Double(times.values.last ?? 0))
             }
         }
-        guard asset.meshes.contains(where: { !$0.isEmpty }) else { throw LoadError.message("三角形がありません") }
+        guard asset.meshes.contains(where: { !$0.isEmpty }) else { throw LoadError.message(loc("三角形がありません")) }
 
         // 大きさ合わせ (fit) は 0 秒のポーズで決め、全フレームで同じ値を使う (途中で大きさが変わらないように)
         try asset.computeFit()
         let mats = materials.compactMap { ($0 as? GLTFMaterial)?.name }.joined(separator: ", ")
-        if !mats.isEmpty { print("   材質: \(mats)") }
+        if !mats.isEmpty { print(loc("   材質: \(mats)")) }
         return asset
     }
 }
@@ -732,7 +732,7 @@ final class GLTFAsset {
                 }
             }
         }
-        guard lo.x <= hi.x else { throw GLTFLoader.LoadError.message("三角形がありません") }
+        guard lo.x <= hi.x else { throw GLTFLoader.LoadError.message(loc("三角形がありません")) }
         let ext = hi - lo
         fitScale = target / max(ext.x, max(ext.y, max(ext.z, 1e-12)))
         fitCenter = (lo + hi) * 0.5
@@ -818,7 +818,7 @@ final class GLTFAsset {
                 }
             }
         }
-        guard !I.isEmpty else { throw GLTFLoader.LoadError.message("三角形がありません") }
+        guard !I.isEmpty else { throw GLTFLoader.LoadError.message(loc("三角形がありません")) }
         var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
         for p in P { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
         let m = (lo + hi) * 0.5

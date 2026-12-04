@@ -498,7 +498,7 @@ enum AnimationFile {
         case "glb", "gltf":
             let doc = try GLTFDocument(url: url)
             var clip = AnimClip.from(gltf: doc, index: nil)
-            guard !clip.isEmpty else { throw FileError.message("glTF にアニメーションがありません") }
+            guard !clip.isEmpty else { throw FileError.message(loc("glTF にアニメーションがありません")) }
             // このアプリが書いた glTF なら、カメラ・光源の印を戻す
             for k in clip.tracks.indices {
                 guard let ni = clip.tracks[k].target.index else { continue }
@@ -514,7 +514,7 @@ enum AnimationFile {
         default:
             let data = try Data(contentsOf: url)
             let clip = try JSONDecoder().decode(AnimClip.self, from: data)
-            guard clip.format == "raytracer-animation" else { throw FileError.message("アニメーションのファイルではありません") }
+            guard clip.format == "raytracer-animation" else { throw FileError.message(loc("アニメーションのファイルではありません")) }
             return clip
         }
     }

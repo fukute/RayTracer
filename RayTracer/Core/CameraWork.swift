@@ -77,7 +77,7 @@ enum CameraWork: String, CaseIterable, Identifiable {
                                target: [$0.target.x, $0.target.y, $0.target.z],
                                up: rolls ? [$0.up.x, $0.up.y, $0.up.z] : nil)
             }, interpolation: "catmullrom")
-            parts.append("カメラ: \(work.rawValue)")
+            parts.append(loc("カメラ: \(work.localizedName)"))
         }
         if spin ?? work.spinsObjects {
             var count = 0
@@ -89,9 +89,9 @@ enum CameraWork: String, CaseIterable, Identifiable {
                 ], interpolation: "linear")
                 count += 1
             }
-            parts.append("物体 \(count) 個が回転")
+            parts.append(loc("物体 \(count) 個が回転"))
         }
-        return parts.joined(separator: " / ") + String(format: " (%.0f 秒)", duration)
+        return parts.joined(separator: " / ") + String(format: loc(" (%.0f 秒)"), duration)
     }
 
     /// 床 (平面) を隠す (全方向の動きで、下から見上げたときに床が邪魔にならないように)。隠した数を返す

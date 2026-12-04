@@ -207,7 +207,7 @@ struct NumField: View {
                 .foregroundStyle(labelColor)
                 .frame(width: labelWidth, alignment: .leading)
                 .contentShape(Rectangle())
-                .help("左右にドラッグして値を変更")
+                .help(loc("左右にドラッグして値を変更"))
                 .gesture(
                     DragGesture(minimumDistance: 1)
                         .onChanged { g in

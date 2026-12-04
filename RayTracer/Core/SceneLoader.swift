@@ -134,7 +134,7 @@ final class SceneLoader {
             if keys.count >= 2 {
                 sceneFile.camera.animation = CameraAnimConfig(keyframes: keys, interpolation: "linear")
                 cameraFromFile = true
-                print("📷 glTF のカメラの動きを使用")
+                print(loc("📷 glTF のカメラの動きを使用"))
             }
             break
         }
@@ -142,7 +142,7 @@ final class SceneLoader {
         if let longest = longest, longest > 0, sceneFile.animation == nil || cameraNeedsOrbit || cameraFromFile {
             sceneFile.animation = AnimationConfig(duration: longest, fps: sceneFile.animation?.fps ?? 24,
                                                   startTime: 0, endTime: longest, outputFormat: "mp4", outputPath: nil)
-            print(String(format: "🎞 glTF のアニメーションを再生します (%.2f 秒)", longest))
+            print(String(format: loc("🎞 glTF のアニメーションを再生します (%.2f 秒)"), longest))
         }
         if cameraNeedsOrbit && !cameraFromFile {
             // ファイルのカメラの位置から、注視点のまわりを一周 (アニメーションの書き出しが消えないように)
@@ -151,7 +151,7 @@ final class SceneLoader {
         }
         if let ov = overlay, !ov.isEmpty {
             let r = ov.apply(to: &sceneFile)
-            print("🎞 追加した動きを付けました: \(r.applied) 個" + (r.missing.isEmpty ? "" : " (見つからない: \(r.missing.joined(separator: ", ")))"))
+            print(loc("🎞 追加した動きを付けました: \(r.applied) 個") + (r.missing.isEmpty ? "" : loc(" (見つからない: \(r.missing.joined(separator: ", ")))")))
         }
         camera = sceneFile.camera
         animation = sceneFile.animation
@@ -182,7 +182,7 @@ final class SceneLoader {
                 }
                 sceneFile.lights = ls
                 lights = LightFactory.makeLights(from: ls)
-                print("💡 glTF の光源を使用: \(item.extras.lights.count) 個")
+                print(loc("💡 glTF の光源を使用: \(item.extras.lights.count) 個"))
             }
             if item.config.useFileCamera == true, let c = item.extras.camera {
                 let hadCameraAnimation = sceneFile.camera.animation != nil
@@ -195,7 +195,7 @@ final class SceneLoader {
                 camera = sceneFile.camera
                 // 元のカメラに動き (お試しシーンの一周など) があったなら、新しいカメラのまわりで作り直す
                 if hadCameraAnimation { cameraNeedsOrbit = true }
-                print("📷 glTF のカメラを使用")
+                print(loc("📷 glTF のカメラを使用"))
             }
         }
         pendingExtras.removeAll()
@@ -273,17 +273,17 @@ final class SceneLoader {
 
         case "sdf":
             // 形の式 (config.sdf) をスフィアトレーシングで描く。bounds = 描画範囲の半サイズ
-            guard let root = config.sdf else { print("⚠️ sdf: 式 (sdf) がありません"); return nil }
+            guard let root = config.sdf else { print(loc("⚠️ sdf: 式 (sdf) がありません")); return nil }
             let b = config.bounds ?? [2, 2, 2]
             let half = b.count >= 3 ? Vec3(b[0], b[1], b[2]) : Vec3(2, 2, 2)
             inner = SDFObject(root: root, half: half, stepScale: config.stepScale ?? 0.7, material: material)
 
         case "voxel":
-            guard let vc = config.voxels else { print("⚠️ voxel: voxels がありません"); return nil }
+            guard let vc = config.voxels else { print(loc("⚠️ voxel: voxels がありません")); return nil }
             inner = VoxelBuilder.build(vc, materials: materialTable, fallback: material)
 
         case "mesh":
-            guard let mc = config.mesh else { print("⚠️ mesh: mesh.file がありません"); return nil }
+            guard let mc = config.mesh else { print(loc("⚠️ mesh: mesh.file がありません")); return nil }
             inner = MeshBuilder.build(mc, basePath: basePath, material: material) { [weak self] ex in
                 self?.pendingExtras.append((ex, transform, mc))
             }

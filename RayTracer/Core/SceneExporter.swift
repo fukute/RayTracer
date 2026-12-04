@@ -57,7 +57,7 @@ enum SceneExporter {
             let name = AnimClip.objectName(o, i)
             if o.type == "plane" { planes.append(i); continue }
             guard let m = baker.localMesh(i), m.triangleCount > 0 else { report.skipped.append(name); continue }
-            if loader.isTimeVarying(i) { report.notes.append("\(name): glTF 内の部品の動きは 0 秒の形で書き出しました") }
+            if loader.isTimeVarying(i) { report.notes.append(loc("\(name): glTF 内の部品の動きは 0 秒の形で書き出しました")) }
             let isGLTF = o.mesh.map { MeshBuilder.isGLTF($0) } ?? false
             let mesh = addMesh(doc, name: name, m, flipV: !isGLTF, material: gltfMaterial)
             let tr = AnimEval.transform(of: o, at: 0)
@@ -90,13 +90,13 @@ enum SceneExporter {
             let mesh = addMesh(doc, name: name, b, flipV: false, material: gltfMaterial)
             _ = doc.addNode(name: name, mesh: mesh, translation: .zero, parent: nil)
             report.objects += 1
-            report.notes.append("\(name): 無限平面は \(Int(size)) 単位の板として書き出しました")
+            report.notes.append(loc("\(name): 無限平面は \(Int(size)) 単位の板として書き出しました"))
         }
 
         // 3) 光源
         var lightsJ: [[String: Any]] = []
         for (i, l) in scene.lights.enumerated() {
-            guard l.type != "ambient" else { report.notes.append("環境光は glTF に無いため省略しました"); continue }
+            guard l.type != "ambient" else { report.notes.append(loc("環境光は glTF に無いため省略しました")); continue }
             let type = l.type == "spot" ? "spot" : ((l.type == "directional" || l.type == "sun") ? "directional" : "point")
             var lj: [String: Any] = ["type": type, "name": "light\(i)", "intensity": l.intensity,
                                      "color": Array(l.color.prefix(3))]
@@ -141,7 +141,7 @@ enum SceneExporter {
             c.name = url.deletingPathExtension().lastPathComponent
             let r = c.write(to: doc, replace: nil)
             report.animatedTargets = r.applied
-            if !r.missing.isEmpty { report.notes.append("動きの対象が見つかりません: " + r.missing.joined(separator: ", ")) }
+            if !r.missing.isEmpty { report.notes.append(loc("動きの対象が見つかりません: ") + r.missing.joined(separator: ", ")) }
         }
         try doc.save(to: url)
         return report

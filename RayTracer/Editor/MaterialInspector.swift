@@ -26,12 +26,12 @@ struct MaterialInspector: View {
 
     /// 材質の種類: (内部名, 表示名, 説明)
     static let types: [(String, String, String)] = [
-        ("diffuse",  "拡散 (マット)",    "つやのない表面。紙・粘土など"),
-        ("phong",    "Phong (光沢)",     "ハイライトのある表面。プラスチックなど"),
-        ("metal",    "金属・鏡面",       "光を反射する表面。ぼかし0で完全な鏡"),
-        ("glass",    "ガラス (透明体)",  "光が屈折する透明体。屈折率で見え方が変わる"),
-        ("emissive", "発光体",           "自ら光る表面。ネオンや電球など"),
-        ("pbr",      "PBR (物理ベース)", "粗さと金属度で表す現代的な材質")
+        ("diffuse",  loc("拡散 (マット)"),    loc("つやのない表面。紙・粘土など")),
+        ("phong",    loc("Phong (光沢)"),     loc("ハイライトのある表面。プラスチックなど")),
+        ("metal",    loc("金属・鏡面"),       loc("光を反射する表面。ぼかし0で完全な鏡")),
+        ("glass",    loc("ガラス (透明体)"),  loc("光が屈折する透明体。屈折率で見え方が変わる")),
+        ("emissive", loc("発光体"),           loc("自ら光る表面。ネオンや電球など")),
+        ("pbr",      loc("PBR (物理ベース)"), loc("粗さと金属度で表す現代的な材質"))
     ]
 
     /// いま編集している材質のキー
@@ -47,7 +47,7 @@ struct MaterialInspector: View {
             if let key = key {
                 editor(key)
             } else {
-                Text("材質がありません。「新規材質」で作成してください。")
+                Text(loc("材質がありません。「新規材質」で作成してください。"))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -62,7 +62,7 @@ struct MaterialInspector: View {
             return nil
         }()
 
-        GroupBox(selectedObject == nil ? "材質一覧" : "このオブジェクトの材質") {
+        GroupBox(selectedObject == nil ? loc("材質一覧") : loc("このオブジェクトの材質")) {
             VStack(alignment: .leading, spacing: 6) {
                 // 選択肢: オブジェクト選択中は「割り当て」、未選択時は「編集対象の切替」
                 Picker("", selection: Binding<String>(
@@ -76,12 +76,12 @@ struct MaterialInspector: View {
                 .labelsHidden()
 
                 HStack {
-                    Button("新規材質") {
+                    Button(loc("新規材質")) {
                         state.recordUndo()
                         let k = state.addMaterial(name: "material")
                         if let i = selectedObject { state.scene.objects[i].material = k } else { pickedKey = k }
                     }
-                    Button("複製して割り当て") {
+                    Button(loc("複製して割り当て")) {
                         guard let src = key, let m = state.scene.materials[src] else { return }
                         state.recordUndo()
                         var k = src + ".copy", n = 1
@@ -96,7 +96,7 @@ struct MaterialInspector: View {
                 if let k = key {
                     let users = state.scene.objects.filter { $0.material == k }.count
                     if users > 1 {
-                        Text("⚠️ この材質は \(users) 個のオブジェクトで共有されています")
+                        Text(loc("⚠️ この材質は \(users) 個のオブジェクトで共有されています"))
                             .font(.caption2).foregroundStyle(.orange)
                     }
                 }
@@ -111,7 +111,7 @@ struct MaterialInspector: View {
         let type = state.scene.materials[key]?.type ?? "diffuse"
         let info = Self.types.first { $0.0 == type }
 
-        GroupBox("種類") {
+        GroupBox(loc("種類")) {
             VStack(alignment: .leading, spacing: 4) {
                 Picker("", selection: state.matBinding(key, \.type, fallback: "diffuse")) {
                     ForEach(Self.types, id: \.0) { Text($0.1).tag($0.0) }
@@ -122,13 +122,13 @@ struct MaterialInspector: View {
         }
 
         // --- 色 ---
-        GroupBox("色") {
+        GroupBox(loc("色")) {
             VStack(alignment: .leading, spacing: 8) {
                 if type == "emissive" {
-                    ColorField(title: "発光色", value: state.matVector(key, \.emission, default: Vec3(1, 1, 1)))
-                    SliderField(title: "発光の強さ", value: state.matNumber(key, \.emissionStrength, default: 1), range: 0...20)
+                    ColorField(title: loc("発光色"), value: state.matVector(key, \.emission, default: Vec3(1, 1, 1)))
+                    SliderField(title: loc("発光の強さ"), value: state.matNumber(key, \.emissionStrength, default: 1), range: 0...20)
                 } else {
-                    ColorField(title: type == "glass" ? "ガラスの色味" : "ベース色",
+                    ColorField(title: type == "glass" ? loc("ガラスの色味") : loc("ベース色"),
                                value: state.matVector(key, \.albedo, default: .white))
                 }
             }
@@ -137,27 +137,27 @@ struct MaterialInspector: View {
         // --- 種類ごとのパラメータ ---
         switch type {
         case "phong":
-            GroupBox("光沢") {
+            GroupBox(loc("光沢")) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ColorField(title: "ハイライトの色", value: state.matVector(key, \.specular, default: Vec3(0.5, 0.5, 0.5)))
-                    SliderField(title: "鋭さ", value: state.matNumber(key, \.shininess, default: 32), range: 1...256)
-                    SliderField(title: "反射率", value: state.matNumber(key, \.reflectivity, default: 0), range: 0...1)
+                    ColorField(title: loc("ハイライトの色"), value: state.matVector(key, \.specular, default: Vec3(0.5, 0.5, 0.5)))
+                    SliderField(title: loc("鋭さ"), value: state.matNumber(key, \.shininess, default: 32), range: 1...256)
+                    SliderField(title: loc("反射率"), value: state.matNumber(key, \.reflectivity, default: 0), range: 0...1)
                 }
             }
         case "metal":
-            GroupBox("金属・鏡面") {
+            GroupBox(loc("金属・鏡面")) {
                 VStack(alignment: .leading, spacing: 6) {
-                    SliderField(title: "ぼかし", value: state.matNumber(key, \.fuzz, default: 0), range: 0...1)
-                    SliderField(title: "反射率", value: state.matNumber(key, \.reflectivity, default: 1), range: 0...1)
-                    Text("ぼかし 0 = 完全な鏡、大きいほどブラシ仕上げ風").font(.caption2).foregroundStyle(.secondary)
+                    SliderField(title: loc("ぼかし"), value: state.matNumber(key, \.fuzz, default: 0), range: 0...1)
+                    SliderField(title: loc("反射率"), value: state.matNumber(key, \.reflectivity, default: 1), range: 0...1)
+                    Text(loc("ぼかし 0 = 完全な鏡、大きいほどブラシ仕上げ風")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         case "glass":
-            GroupBox("屈折") {
+            GroupBox(loc("屈折")) {
                 VStack(alignment: .leading, spacing: 6) {
-                    SliderField(title: "屈折率", value: state.matNumber(key, \.ior, default: 1.5), range: 1...3)
+                    SliderField(title: loc("屈折率"), value: state.matNumber(key, \.ior, default: 1.5), range: 1...3)
                     HStack {   // よく使う値のプリセット
-                        ForEach([("水", 1.33), ("ガラス", 1.52), ("ダイヤ", 2.42)], id: \.0) { name, v in
+                        ForEach([(loc("水"), 1.33), (loc("ガラス"), 1.52), (loc("ダイヤ"), 2.42)], id: \.0) { name, v in
                             Button(name) { state.matNumber(key, \.ior, default: 1.5).wrappedValue = v }
                         }
                     }.font(.caption)
@@ -166,9 +166,9 @@ struct MaterialInspector: View {
         case "pbr":
             GroupBox("PBR") {
                 VStack(alignment: .leading, spacing: 6) {
-                    SliderField(title: "粗さ", value: state.matNumber(key, \.roughness, default: 0.5), range: 0...1)
-                    SliderField(title: "金属度", value: state.matNumber(key, \.metallic, default: 0), range: 0...1)
-                    Text("金属度が 0.5 を超えると金属として扱われます").font(.caption2).foregroundStyle(.secondary)
+                    SliderField(title: loc("粗さ"), value: state.matNumber(key, \.roughness, default: 0.5), range: 0...1)
+                    SliderField(title: loc("金属度"), value: state.matNumber(key, \.metallic, default: 0), range: 0...1)
+                    Text(loc("金属度が 0.5 を超えると金属として扱われます")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         default:
@@ -193,27 +193,27 @@ struct TextureEditor: View {
 
     var body: some View {
         let tex = state.scene.materials[key]?.texture
-        GroupBox("テクスチャ画像") {
+        GroupBox(loc("テクスチャ画像")) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: "photo").foregroundStyle(.secondary)
-                    Text(tex.map { ($0.file as NSString).lastPathComponent } ?? "なし")
+                    Text(tex.map { ($0.file as NSString).lastPathComponent } ?? loc("なし"))
                         .font(.caption).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Button("選択…") { chooseFile() }
-                    if tex != nil { Button("解除") { setTexture(nil) } }
+                    Button(loc("選択…")) { chooseFile() }
+                    if tex != nil { Button(loc("解除")) { setTexture(nil) } }
                 }
                 if tex != nil {
-                    PropRow(title: "U の繰り返し", value: uv(0), step: 0.02)
-                    PropRow(title: "V の繰り返し", value: uv(1), step: 0.02)
+                    PropRow(title: loc("U の繰り返し"), value: uv(0), step: 0.02)
+                    PropRow(title: loc("V の繰り返し"), value: uv(1), step: 0.02)
                     HStack {
-                        Text("はみ出し").font(.caption).foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
+                        Text(loc("はみ出し")).font(.caption).foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
                         Picker("", selection: wrapBinding) {
-                            Text("繰り返し").tag("repeat"); Text("端を伸ばす").tag("clamp"); Text("反転").tag("mirror")
+                            Text(loc("繰り返し")).tag("repeat"); Text(loc("端を伸ばす")).tag("clamp"); Text(loc("反転")).tag("mirror")
                         }
                         .labelsHidden()
                     }
-                    Text("UV = 画像上の座標。繰り返しを 2 にすると画像が 2×2 に並びます。")
+                    Text(loc("UV = 画像上の座標。繰り返しを 2 にすると画像が 2×2 に並びます。"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -279,9 +279,9 @@ struct CheckerEditor: View {
 
     var body: some View {
         let on = state.scene.materials[key]?.checkerboard != nil
-        GroupBox("チェッカー模様") {
+        GroupBox(loc("チェッカー模様")) {
             VStack(alignment: .leading, spacing: 8) {
-                Toggle("使う (画像テクスチャが無いときだけ有効)", isOn: Binding(
+                Toggle(loc("使う (画像テクスチャが無いときだけ有効)"), isOn: Binding(
                     get: { on },
                     set: { v in
                         state.recordUndo()
@@ -291,9 +291,9 @@ struct CheckerEditor: View {
                     }))
                     .font(.caption)
                 if on {
-                    ColorField(title: "色 A", value: color(\.colorA))
-                    ColorField(title: "色 B", value: color(\.colorB))
-                    PropRow(title: "細かさ", value: Binding(
+                    ColorField(title: loc("色 A"), value: color(\.colorA))
+                    ColorField(title: loc("色 B"), value: color(\.colorB))
+                    PropRow(title: loc("細かさ"), value: Binding(
                         get: { state.scene.materials[key]?.checkerboard?.scale ?? 4 },
                         set: { v in
                             state.recordUndo(coalescing: "cbs\(key)")
@@ -323,46 +323,46 @@ struct SceneInspector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            GroupBox("レンダリング設定") {
+            GroupBox(loc("レンダリング設定")) {
                 VStack(alignment: .leading, spacing: 6) {
-                    IntRow(title: "幅 (px)",    value: state.sceneBinding(\.settings.width, fallback: 800))
-                    IntRow(title: "高さ (px)",  value: state.sceneBinding(\.settings.height, fallback: 600))
-                    IntRow(title: "サンプル数", value: state.sceneBinding(\.settings.samplesPerPixel, fallback: 64))
-                    IntRow(title: "反射の深さ", value: state.sceneBinding(\.settings.maxDepth, fallback: 8))
-                    PropRow(title: "ガンマ", value: state.sceneBinding(\.settings.gamma, fallback: 2.2), step: 0.01)
+                    IntRow(title: loc("幅 (px)"),    value: state.sceneBinding(\.settings.width, fallback: 800))
+                    IntRow(title: loc("高さ (px)"),  value: state.sceneBinding(\.settings.height, fallback: 600))
+                    IntRow(title: loc("サンプル数"), value: state.sceneBinding(\.settings.samplesPerPixel, fallback: 64))
+                    IntRow(title: loc("反射の深さ"), value: state.sceneBinding(\.settings.maxDepth, fallback: 8))
+                    PropRow(title: loc("ガンマ"), value: state.sceneBinding(\.settings.gamma, fallback: 2.2), step: 0.01)
                     HStack {
-                        Text("トーンマップ").font(.caption).foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
+                        Text(loc("トーンマップ")).font(.caption).foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
                         Picker("", selection: state.sceneBinding(\.settings.toneMapping, fallback: "aces")) {
-                            Text("ACES").tag("aces"); Text("Reinhard").tag("reinhard"); Text("なし").tag("none")
+                            Text("ACES").tag("aces"); Text("Reinhard").tag("reinhard"); Text(loc("なし")).tag("none")
                         }
                         .labelsHidden()
                     }
-                    Text("サンプル数が多いほどきれいですが遅くなります (プレビュー: 4〜16 / 本番: 128〜)")
+                    Text(loc("サンプル数が多いほどきれいですが遅くなります (プレビュー: 4〜16 / 本番: 128〜)"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
 
-            GroupBox("背景 (空)") {
+            GroupBox(loc("背景 (空)")) {
                 VStack(alignment: .leading, spacing: 8) {
                     Picker("", selection: skyType) {
-                        Text("プロシージャル (空と太陽)").tag("procedural")
-                        Text("グラデーション").tag("gradient")
-                        Text("単色").tag("color")
+                        Text(loc("プロシージャル (空と太陽)")).tag("procedural")
+                        Text(loc("グラデーション")).tag("gradient")
+                        Text(loc("単色")).tag("color")
                     }
                     .labelsHidden()
                     if skyType.wrappedValue != "procedural" {
-                        ColorField(title: skyType.wrappedValue == "color" ? "色" : "上の色", value: skyTop)
-                        if skyType.wrappedValue == "gradient" { ColorField(title: "下の色", value: skyBottom) }
+                        ColorField(title: skyType.wrappedValue == "color" ? loc("色") : loc("上の色"), value: skyTop)
+                        if skyType.wrappedValue == "gradient" { ColorField(title: loc("下の色"), value: skyBottom) }
                     }
-                    SliderField(title: "明るさ", value: skyIntensity, range: 0...3)
+                    SliderField(title: loc("明るさ"), value: skyIntensity, range: 0...3)
                 }
             }
 
-            GroupBox("アニメーション全体") {
+            GroupBox(loc("アニメーション全体")) {
                 VStack(alignment: .leading, spacing: 6) {
-                    PropRow(title: "長さ (秒)", value: duration, step: 0.05)
-                    PropRow(title: "フレームレート", value: fps, step: 0.2)
-                    Text("長さを変えると、最後のキーフレームより後ろは最後の姿勢のまま止まります。")
+                    PropRow(title: loc("長さ (秒)"), value: duration, step: 0.05)
+                    PropRow(title: loc("フレームレート"), value: fps, step: 0.2)
+                    Text(loc("長さを変えると、最後のキーフレームより後ろは最後の姿勢のまま止まります。"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

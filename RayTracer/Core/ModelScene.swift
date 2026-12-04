@@ -66,7 +66,7 @@ enum ModelScene {
         do {
             return try JSONDecoder().decode(SceneFile.self, from: Data(json.utf8))
         } catch {
-            print("⚠️ モデル用シーンを作れません: \(error)")
+            print(loc("⚠️ モデル用シーンを作れません: \(error)"))
             return nil
         }
     }

@@ -96,7 +96,7 @@ enum MeshLoader {
         case "obj": return loadOBJ(url)
         case "stl": return loadSTL(url)
         default:
-            print("⚠️ 未対応のメッシュ形式: \(url.lastPathComponent) (.obj / .stl に対応)")
+            print(loc("⚠️ 未対応のメッシュ形式: \(url.lastPathComponent) (.obj / .stl に対応)"))
             return nil
         }
     }
@@ -104,7 +104,7 @@ enum MeshLoader {
     // ---------------- OBJ ----------------
     static func loadOBJ(_ url: URL) -> RawMesh? {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-            print("⚠️ OBJ を読めません: \(url.path)")
+            print(loc("⚠️ OBJ を読めません: \(url.path)"))
             return nil
         }
         var m = RawMesh()
@@ -294,7 +294,7 @@ enum MeshBuilder {
             }
         }
         let triCount = ix.count / 3
-        print("🔷 メッシュ読み込み: \(url.lastPathComponent)  頂点 \(P.count) / 三角形 \(triCount)")
+        print(loc("🔷 メッシュ読み込み: \(url.lastPathComponent)  頂点 \(P.count) / 三角形 \(triCount)"))
         if triCount == 0 { return nil }
         return TriangleMesh(positions: fp, normals: fn, uvs: hasUV ? ft : [], tangents: [],
                             indices: ix, triangleMaterials: [], materials: [material])

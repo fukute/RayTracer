@@ -78,7 +78,7 @@ extension GLTFEditorState {
         animDuration = 4
         clipEdited = true
         currentTime = 0
-        message = "新しいアニメーションを作りました。ノードを選んで「キー挿入」(I) で動きを付けます。"
+        message = loc("新しいアニメーションを作りました。ノードを選んで「キー挿入」(I) で動きを付けます。")
     }
 
     // MARK: - ポーズ
@@ -291,7 +291,7 @@ extension GLTFEditorState {
                 let times = keys.map { $0.time }
                 clip.tracks.append(AnimTrack(target: tg, path: .translation, interpolation: .linear, times: times, values: pos))
                 clip.tracks.append(AnimTrack(target: tg, path: .rotation, interpolation: .linear, times: times, values: rot))
-                parts.append("カメラ「\(d.nodeName(ci))」: \(work.rawValue)")
+                parts.append(loc("カメラ「\(d.nodeName(ci))」: \(work.localizedName)"))
             }
         }
 
@@ -333,13 +333,13 @@ extension GLTFEditorState {
                 clip.tracks.append(AnimTrack(target: tg, path: .rotation, interpolation: .linear,
                                              times: (0...24).map { dur * Double($0) / 24 }, values: vals))
             }
-            parts.append("物体 \(targets.count) 個が回転")
+            parts.append(loc("物体 \(targets.count) 個が回転"))
         }
         clipEdited = true
         isDirty = true
         currentTime = 0
         applyPose()
-        message = "動きを自動生成しました: " + parts.joined(separator: " / ") + String(format: " (%.0f 秒)。タイムラインで直せます (⌘Z で戻せます)", dur)
+        message = loc("動きを自動生成しました: ") + parts.joined(separator: " / ") + String(format: loc(" (%.0f 秒)。タイムラインで直せます (⌘Z で戻せます)"), dur)
     }
 
     // MARK: - 動きだけのファイル (JSON 式 / glTF 式)
@@ -362,10 +362,10 @@ extension GLTFEditorState {
             loadClipFromDoc()
             isDirty = true
             rebuild()
-            message = "動きを読み込みました: \(url.lastPathComponent) — \(r.applied) 個のノードに付けました"
-                + (r.missing.isEmpty ? "" : " / 見つからない名前: \(r.missing.joined(separator: ", "))")
+            message = loc("動きを読み込みました: \(url.lastPathComponent) — \(r.applied) 個のノードに付けました")
+                + (r.missing.isEmpty ? "" : loc(" / 見つからない名前: \(r.missing.joined(separator: ", "))"))
         } catch {
-            message = "動きの読み込みエラー: \(error.localizedDescription)"
+            message = loc("動きの読み込みエラー: \(error.localizedDescription)")
         }
     }
 
@@ -373,7 +373,7 @@ extension GLTFEditorState {
     func exportAnimation(url: URL) {
         guard let d = doc else { return }
         var c = clip
-        guard !c.isEmpty else { message = "保存する動きがありません"; return }
+        guard !c.isEmpty else { message = loc("保存する動きがありません"); return }
         for k in c.tracks.indices {
             if let i = c.tracks[k].target.index, d.nodes.indices.contains(i) { c.tracks[k].target.name = d.nodeName(i) }
         }
@@ -381,9 +381,9 @@ extension GLTFEditorState {
         c.duration = animDuration
         do {
             try AnimationFile.save(c, to: url)
-            message = "動きを保存しました: \(url.lastPathComponent) (ノード \(c.targets.count) 個)"
+            message = loc("動きを保存しました: \(url.lastPathComponent) (ノード \(c.targets.count) 個)")
         } catch {
-            message = "動きの保存エラー: \(error.localizedDescription)"
+            message = loc("動きの保存エラー: \(error.localizedDescription)")
         }
     }
 }

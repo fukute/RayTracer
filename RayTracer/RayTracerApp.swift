@@ -19,22 +19,33 @@ struct RayTracerApp: App {
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
         // 別ウィンドウ: シーンエディタ (3面図 + 立体図 + タイムライン)
-        Window("シーンエディタ", id: "editor") {
+        Window(loc("シーンエディタ"), id: "editor") {
             EditorWindow(state: editor, renderVM: renderVM)
         }
         // 別ウィンドウ: glTF エディタ (glTF / GLB の配置・材質を編集して保存)
-        Window("glTF エディタ", id: "gltf-editor") {
+        Window(loc("glTF エディタ"), id: "gltf-editor") {
             GLTFEditorWindow(state: gltfEditor, renderVM: renderVM)
         }
+        // 設定 (⌘,): 画面の言語
+        Settings {
+            LanguageSettingsView()
+        }
         .commands {
-            CommandMenu("エディタ") {
-                Button("シーンエディタを開く") { openWindow(id: "editor") }
+            CommandMenu(loc("エディタ")) {
+                Button(loc("シーンエディタを開く")) { openWindow(id: "editor") }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
-                Button("glTF エディタを開く") { openWindow(id: "gltf-editor") }
+                Button(loc("glTF エディタを開く")) { openWindow(id: "gltf-editor") }
                     .keyboardShortcut("g", modifiers: [.command, .shift])
             }
+            CommandGroup(after: .appSettings) {
+                Menu("言語 / Language") {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Button(lang.displayName) { LanguageSwitcher.choose(lang) }
+                    }
+                }
+            }
             CommandGroup(replacing: .newItem) {
-                Button("シーンを開く...") {
+                Button(loc("シーンを開く...")) {
                     NotificationCenter.default.post(name: .openScene, object: nil)
                 }
                 .keyboardShortcut("o")
@@ -42,6 +53,8 @@ struct RayTracerApp: App {
         }
     }
 }
+
+// 設定ウィンドウ (⌘,) は App の body に置く必要があるため、下の Settings で追加
 
 extension Notification.Name {
     static let openScene = Notification.Name("openScene")

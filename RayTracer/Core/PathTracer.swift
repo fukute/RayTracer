@@ -211,9 +211,9 @@ enum RenderBackend: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var note: String {
         switch self {
-        case .cpu: return "すべての形をそのまま (数式で) 計算。最も正確ですが時間がかかります。"
-        case .metal: return "すべての形を三角形にして GPU で計算。映り込み・影・ガラスもそのままで、CPU の何倍も速く描けます。"
-        case .sceneKit: return "ゲームと同じ方法で描く下書き用。1 フレーム一瞬ですが、映り込みや影は簡略です。"
+        case .cpu: return loc("すべての形をそのまま (数式で) 計算。最も正確ですが時間がかかります。")
+        case .metal: return loc("すべての形を三角形にして GPU で計算。映り込み・影・ガラスもそのままで、CPU の何倍も速く描けます。")
+        case .sceneKit: return loc("ゲームと同じ方法で描く下書き用。1 フレーム一瞬ですが、映り込みや影は簡略です。")
         }
     }
 }
@@ -276,7 +276,7 @@ final class PathTracingEngine {
                 if metalTracer == nil {
                     do { metalTracer = try MetalPathTracer() } catch {
                         metalFailed = true
-                        onLog?("⚠️ GPU (Metal) を使えないため CPU で描きます: \(error.localizedDescription)")
+                        onLog?(loc("⚠️ GPU (Metal) を使えないため CPU で描きます: \(error.localizedDescription)"))
                     }
                 }
                 if let mt = metalTracer {
@@ -287,14 +287,14 @@ final class PathTracingEngine {
                                                    log: { [weak self] m in self?.onLog?(m) })
                     } catch {
                         metalFailed = true
-                        onLog?("⚠️ GPU (Metal) の描画に失敗したため CPU で描きます: \(error.localizedDescription)")
+                        onLog?(loc("⚠️ GPU (Metal) の描画に失敗したため CPU で描きます: \(error.localizedDescription)"))
                     }
                 }
             }
         case .sceneKit:
             if sceneKitRenderer == nil { sceneKitRenderer = SceneKitFrameRenderer(loader: sceneLoader, baker: baker) }
             if let img = await sceneKitRenderer?.render(time: time, width: W, height: H) { return img }
-            onLog?("⚠️ SceneKit で描けなかったため CPU で描きます")
+            onLog?(loc("⚠️ SceneKit で描けなかったため CPU で描きます"))
         case .cpu:
             break
         }
@@ -423,7 +423,7 @@ final class PathTracingEngine {
         }
         if adaptive {
             let skipped = (0..<count).filter { Int(cnt[$0]) < done }.count
-            onLog?(String(format: "   適応サンプリング: %.0f%% の画素を早めに打ち切り", Double(skipped) / Double(max(count, 1)) * 100))
+            onLog?(String(format: loc("   適応サンプリング: %.0f%% の画素を早めに打ち切り"), Double(skipped) / Double(max(count, 1)) * 100))
         }
         return makeImage(final: true)
     }

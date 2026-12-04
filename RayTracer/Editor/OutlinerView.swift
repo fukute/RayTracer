@@ -15,7 +15,7 @@ struct OutlinerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("アウトライナー").font(.headline)
+                Text(loc("アウトライナー")).font(.headline)
                 Spacer()
                 addMenu
             }
@@ -24,13 +24,13 @@ struct OutlinerView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 1) {
-                    sectionTitle("オブジェクト (\(state.scene.objects.count))")
+                    sectionTitle(loc("オブジェクト (\(state.scene.objects.count))"))
                     ForEach(Array(state.scene.objects.enumerated()), id: \.offset) { i, obj in
                         row(icon: objectIcon(obj.type), title: obj.name ?? obj.type,
                             sel: .object(i), hidden: obj.visible == false, canToggle: true)
                     }
 
-                    sectionTitle("光源 (\(state.scene.lights.count))")
+                    sectionTitle(loc("光源 (\(state.scene.lights.count))"))
                     ForEach(Array(state.scene.lights.enumerated()), id: \.offset) { i, l in
                         let name = EditorCatalog.lights.first { $0.0 == l.type }?.1 ?? l.type
                         // 環境光は3Dビューに出ないので、一覧からだけ選べる
@@ -38,8 +38,8 @@ struct OutlinerView: View {
                             hidden: false, canToggle: false)
                     }
 
-                    sectionTitle("カメラ")
-                    row(icon: "camera", title: "レンダリングカメラ", sel: .camera, hidden: false, canToggle: false)
+                    sectionTitle(loc("カメラ"))
+                    row(icon: "camera", title: loc("レンダリングカメラ"), sel: .camera, hidden: false, canToggle: false)
                 }
                 .padding(.vertical, 4)
             }
@@ -51,12 +51,12 @@ struct OutlinerView: View {
     // -----------------------------------------------------------------
     private var addMenu: some View {
         Menu {
-            Section("オブジェクト") {
+            Section(loc("オブジェクト")) {
                 ForEach(EditorCatalog.objects, id: \.0) { type, name in
                     Button(name) { state.addObject(type: type) }
                 }
             }
-            Section("光源") {
+            Section(loc("光源")) {
                 ForEach(EditorCatalog.lights, id: \.0) { type, name in
                     Button(name) { state.addLight(type: type) }
                 }
@@ -66,7 +66,7 @@ struct OutlinerView: View {
         }
         .menuStyle(.borderlessButton)
         .frame(width: 28)
-        .help("オブジェクト・光源を追加")
+        .help(loc("オブジェクト・光源を追加"))
     }
 
     // -----------------------------------------------------------------
@@ -94,7 +94,7 @@ struct OutlinerView: View {
                         .foregroundStyle(selected ? .white : .secondary)
                 }
                 .buttonStyle(.plain)
-                .help(hidden ? "表示する" : "非表示にする")
+                .help(hidden ? loc("表示する") : loc("非表示にする"))
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 4)
@@ -102,15 +102,15 @@ struct OutlinerView: View {
         .contentShape(Rectangle())
         .onTapGesture { state.selection = sel }
         .contextMenu {
-            Button("プロパティを編集") { state.selection = sel; state.inspectorTab = .object }
+            Button(loc("プロパティを編集")) { state.selection = sel; state.inspectorTab = .object }
             if case .object = sel {
-                Button("材質を編集") { state.selection = sel; state.inspectorTab = .material }
+                Button(loc("材質を編集")) { state.selection = sel; state.inspectorTab = .material }
             }
-            Button("キーフレームを挿入") { state.selection = sel; state.insertKeyframe() }
+            Button(loc("キーフレームを挿入")) { state.selection = sel; state.insertKeyframe() }
             if sel != .camera {
                 Divider()
-                Button("複製") { state.selection = sel; state.duplicateSelected() }
-                Button("削除", role: .destructive) { state.selection = sel; state.deleteSelected() }
+                Button(loc("複製")) { state.selection = sel; state.duplicateSelected() }
+                Button(loc("削除"), role: .destructive) { state.selection = sel; state.deleteSelected() }
             }
         }
     }

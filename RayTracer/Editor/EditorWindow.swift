@@ -98,37 +98,37 @@ struct EditorWindow: View {
     // -----------------------------------------------------------------
     private var toolbar: some View {
         HStack(spacing: 10) {
-            Button { openFile() } label: { Label("開く", systemImage: "folder") }
-            Button { saveFile() } label: { Label("保存", systemImage: "square.and.arrow.down") }
+            Button { openFile() } label: { Label(loc("開く"), systemImage: "folder") }
+            Button { saveFile() } label: { Label(loc("保存"), systemImage: "square.and.arrow.down") }
                 .keyboardShortcut("s")
-                .help("上書き保存 (確認あり) (⌘S)")
-            Button { saveFileAs() } label: { Label("別名で保存", systemImage: "square.and.arrow.down.on.square") }
+                .help(loc("上書き保存 (確認あり) (⌘S)"))
+            Button { saveFileAs() } label: { Label(loc("別名で保存"), systemImage: "square.and.arrow.down.on.square") }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
-                .help("保存先と名前を選んで保存 (⇧⌘S)")
+                .help(loc("保存先と名前を選んで保存 (⇧⌘S)"))
 
             Divider().frame(height: 18)
 
             Button { state.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                .disabled(!state.canUndo).keyboardShortcut("z").help("元に戻す (⌘Z)")
+                .disabled(!state.canUndo).keyboardShortcut("z").help(loc("元に戻す (⌘Z)"))
             Button { state.redo() } label: { Image(systemName: "arrow.uturn.forward") }
-                .disabled(!state.canRedo).keyboardShortcut("z", modifiers: [.command, .shift]).help("やり直す (⇧⌘Z)")
+                .disabled(!state.canRedo).keyboardShortcut("z", modifiers: [.command, .shift]).help(loc("やり直す (⇧⌘Z)"))
 
             Divider().frame(height: 18)
 
             // 操作ツール (G / R / S キーでも切替)
             Picker("", selection: $state.tool) {
-                ForEach(ToolMode.allCases, id: \.self) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                ForEach(ToolMode.allCases, id: \.self) { Label($0.localizedName, systemImage: $0.icon).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 230)
 
             // ワイヤーフレーム / ソリッド (W キーでも切替)
             Picker("", selection: $state.shadeMode) {
-                ForEach(ShadeMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(ShadeMode.allCases, id: \.self) { Text($0.localizedName).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 190)
 
-            Toggle("スナップ", isOn: $state.snapEnabled).toggleStyle(.checkbox)
-                .help("移動をグリッド単位にそろえる / 回転は15度刻み")
+            Toggle(loc("スナップ"), isOn: $state.snapEnabled).toggleStyle(.checkbox)
+                .help(loc("移動をグリッド単位にそろえる / 回転は15度刻み"))
             if state.snapEnabled {
                 TextField("", value: $state.snapStep, format: .number)
                     .frame(width: 44).textFieldStyle(.roundedBorder)
@@ -142,13 +142,13 @@ struct EditorWindow: View {
             Spacer()
 
             Picker("", selection: $layout) {
-                ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(Layout.allCases, id: \.self) { Text($0.localizedName).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 140)
-            Toggle("タイムライン", isOn: $showTimeline).toggleStyle(.checkbox)
+            Toggle(loc("タイムライン"), isOn: $showTimeline).toggleStyle(.checkbox)
 
-            Button { sendToRenderer() } label: { Label("レンダリングへ", systemImage: "camera.filters") }
-                .help("編集中のシーンをメイン画面へ送ってプレビュー・レンダリングする")
+            Button { sendToRenderer() } label: { Label(loc("レンダリングへ"), systemImage: "camera.filters") }
+                .help(loc("編集中のシーンをメイン画面へ送ってプレビュー・レンダリングする"))
         }
         .controlSize(.small)
         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -156,21 +156,21 @@ struct EditorWindow: View {
 
     private var addMenu: some View {
         Menu {
-            Section("オブジェクト") {
+            Section(loc("オブジェクト")) {
                 ForEach(EditorCatalog.objects, id: \.0) { type, name in
                     Button(name) { state.addObject(type: type) }
                 }
             }
-            Section("光源") {
+            Section(loc("光源")) {
                 ForEach(EditorCatalog.lights, id: \.0) { type, name in
                     Button(name) { state.addLight(type: type) }
                 }
             }
-            Section("ファイル") {
-                Button("3Dモデル (glTF / GLB / OBJ / STL)…") { addModelFile() }
+            Section(loc("ファイル")) {
+                Button(loc("3Dモデル (glTF / GLB / OBJ / STL)…")) { addModelFile() }
             }
         } label: {
-            Label("追加", systemImage: "plus.circle")
+            Label(loc("追加"), systemImage: "plus.circle")
         }
         .menuStyle(.borderlessButton).fixedSize()
     }
@@ -178,39 +178,39 @@ struct EditorWindow: View {
     /// 動き (アニメーション) のファイル: JSON 式 / glTF 式の読み書きと、動き付き glTF の書き出し
     private var animMenu: some View {
         Menu {
-            Button("動きを読み込む… (.anim.json / .glb / .gltf)") { importAnimation() }
-            Button("動きを保存… (JSON 式 / glTF 式)") { exportAnimation() }
+            Button(loc("動きを読み込む… (.anim.json / .glb / .gltf)")) { importAnimation() }
+            Button(loc("動きを保存… (JSON 式 / glTF 式)")) { exportAnimation() }
                 .disabled(AnimClip.from(scene: state.scene).isEmpty)
             Divider()
-            Button("シーンを動き付き glTF (.glb) に書き出す…") { exportSceneGLTF() }
+            Button(loc("シーンを動き付き glTF (.glb) に書き出す…")) { exportSceneGLTF() }
             Divider()
-            Menu("カメラワークを自動生成") {
+            Menu(loc("カメラワークを自動生成")) {
                 ForEach(CameraWork.allCases.filter { !$0.needsNoFloor }) { w in
-                    Button { generateCameraWork(w) } label: { Label(w.rawValue, systemImage: w.icon) }
+                    Button { generateCameraWork(w) } label: { Label(w.localizedName, systemImage: w.icon) }
                 }
-                Section("床なし・全方向 (真上・真下も通る)") {
+                Section(loc("床なし・全方向 (真上・真下も通る)")) {
                     ForEach(CameraWork.allCases.filter { $0.needsNoFloor }) { w in
                         Button { generateCameraWork(w) } label: {
-                            Label(w.rawValue + (CameraWork.floorHeight(state.scene) != nil ? "  ※床を隠します" : ""),
+                            Label(w.localizedName + (CameraWork.floorHeight(state.scene) != nil ? loc("  ※床を隠します") : ""),
                                   systemImage: w.icon)
                         }
                     }
                 }
             }
             Divider()
-            Button("宇宙戦闘シーンを生成… (要塞星・母艦・戦闘機)") { generateSpaceBattle() }
+            Button(loc("宇宙戦闘シーンを生成… (要塞星・母艦・戦闘機)")) { generateSpaceBattle() }
             Divider()
-            Button("動きをすべて消す") { clearAnimation() }
+            Button(loc("動きをすべて消す")) { clearAnimation() }
         } label: {
-            Label("動き", systemImage: "film")
+            Label(loc("動き"), systemImage: "film")
         }
         .menuStyle(.borderlessButton).fixedSize()
-        .help("動きだけを別ファイルで保存・読み込み (JSON / glTF 両対応)。同じ名前の物体に付け替えられます")
+        .help(loc("動きだけを別ファイルで保存・読み込み (JSON / glTF 両対応)。同じ名前の物体に付け替えられます"))
     }
 
     private func importAnimation() {
         let panel = NSOpenPanel()
-        panel.title = "動きのファイルを開く"
+        panel.title = loc("動きのファイルを開く")
         panel.allowedContentTypes = AnimationFileTypes.all
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
@@ -218,51 +218,51 @@ struct EditorWindow: View {
             var sc = state.scene
             let r = clip.apply(to: &sc)
             guard r.applied > 0 else {
-                message = "付けられる対象がありません (見つからない名前: \(r.missing.joined(separator: ", ")))"
+                message = loc("付けられる対象がありません (見つからない名前: \(r.missing.joined(separator: ", ")))")
                 return
             }
             state.recordUndo()
             state.scene = sc
             state.currentTime = 0
-            message = "動きを読み込みました: \(url.lastPathComponent) — \(r.applied) 個に付けました"
-                + (r.missing.isEmpty ? "" : " / 見つからない対象: \(r.missing.joined(separator: ", "))")
+            message = loc("動きを読み込みました: \(url.lastPathComponent) — \(r.applied) 個に付けました")
+                + (r.missing.isEmpty ? "" : loc(" / 見つからない対象: \(r.missing.joined(separator: ", "))"))
         } catch {
-            message = "動きの読み込みエラー: \(error.localizedDescription)"
+            message = loc("動きの読み込みエラー: \(error.localizedDescription)")
         }
     }
 
     private func exportAnimation() {
         var clip = AnimClip.from(scene: state.scene)
-        guard !clip.isEmpty else { message = "保存する動きがありません"; return }
+        guard !clip.isEmpty else { message = loc("保存する動きがありません"); return }
         let base = state.fileURL?.deletingPathExtension().lastPathComponent ?? "motion"
         guard let url = AnimationFileTypes.askSaveURL(defaultName: base) else { return }
         clip.name = base
         do {
             try AnimationFile.save(clip, to: url)
-            message = "動きを保存しました: \(url.lastPathComponent) (対象 \(clip.targets.count) 個)"
+            message = loc("動きを保存しました: \(url.lastPathComponent) (対象 \(clip.targets.count) 個)")
         } catch {
-            message = "動きの保存エラー: \(error.localizedDescription)"
+            message = loc("動きの保存エラー: \(error.localizedDescription)")
         }
     }
 
     private func exportSceneGLTF() {
         let panel = NSSavePanel()
-        panel.title = "動き付き glTF を書き出す"
+        panel.title = loc("動き付き glTF を書き出す")
         panel.nameFieldStringValue = (state.fileURL?.deletingPathExtension().lastPathComponent ?? "scene") + ".glb"
         panel.allowedContentTypes = ["glb", "gltf"].compactMap { UTType(filenameExtension: $0) }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         let scene = state.scene
         let base = state.fileURL?.deletingLastPathComponent().path ?? NSHomeDirectory()
-        message = "書き出し中… (大きなモデルは数秒かかります)"
+        message = loc("書き出し中… (大きなモデルは数秒かかります)")
         Task { @MainActor in
             do {
                 let report = try await Task.detached(priority: .userInitiated) {
                     try SceneExporter.export(loader: SceneLoader(scene: scene, basePath: base), to: url)
                 }.value
-                message = "書き出しました: \(url.lastPathComponent) — 物体 \(report.objects) 個 / 動く対象 \(report.animatedTargets) 個"
+                message = loc("書き出しました: \(url.lastPathComponent) — 物体 \(report.objects) 個 / 動く対象 \(report.animatedTargets) 個")
                     + (report.notes.isEmpty ? "" : " (\(report.notes.joined(separator: " / ")))")
             } catch {
-                message = "書き出しエラー: \(error.localizedDescription)"
+                message = loc("書き出しエラー: \(error.localizedDescription)")
             }
         }
     }
@@ -276,32 +276,32 @@ struct EditorWindow: View {
         if w.needsNoFloor { hidden = CameraWork.hideFloors(&state.scene) }    // 下からも見るので床は隠す
         let msg = CameraWork.apply(w, to: &state.scene, duration: dur, fps: state.scene.animation?.fps ?? 24)
         state.currentTime = 0
-        message = "動きを自動生成しました: \(msg)" + (hidden > 0 ? " / 床 \(hidden) 枚を非表示に" : "")
-            + "  — タイムラインで細かく直せます (⌘Z で戻せます)"
+        message = loc("動きを自動生成しました: \(msg)") + (hidden > 0 ? loc(" / 床 \(hidden) 枚を非表示に") : "")
+            + loc("  — タイムラインで細かく直せます (⌘Z で戻せます)")
     }
 
     /// 宇宙戦闘シーンを作ってエディタで開く (今のシーンは置き換え)
     private func generateSpaceBattle() {
         if state.isDirty {
-            switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? "編集中のシーン") {
+            switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? loc("編集中のシーン")) {
             case .save: saveFile(confirmOverwrite: false); if state.isDirty { return }
             case .discard: break
             case .cancel: return
             }
         }
         let panel = NSOpenPanel()
-        panel.title = "宇宙戦闘シーンを作るフォルダを選択"
+        panel.title = loc("宇宙戦闘シーンを作るフォルダを選択")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
-        panel.prompt = "ここに作成"
+        panel.prompt = loc("ここに作成")
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         do {
             let url = try SpaceBattle.generate(into: dir)
             try state.load(from: url)
-            message = "宇宙戦闘シーンを作りました: \(url.path) — 船は glTF なのでエディタでは大きさの箱で表示されます。「レンダリングへ」で確認できます"
+            message = loc("宇宙戦闘シーンを作りました: \(url.path) — 船は glTF なのでエディタでは大きさの箱で表示されます。「レンダリングへ」で確認できます")
         } catch {
-            message = "生成エラー: \(error.localizedDescription)"
+            message = loc("生成エラー: \(error.localizedDescription)")
         }
     }
 
@@ -310,7 +310,7 @@ struct EditorWindow: View {
         for i in state.scene.objects.indices { state.scene.objects[i].animation = nil }
         for i in state.scene.lights.indices { state.scene.lights[i].animation = nil }
         state.scene.camera.animation = nil
-        message = "動きをすべて消しました (⌘Z で戻せます)"
+        message = loc("動きをすべて消しました (⌘Z で戻せます)")
     }
 
     /// ショートカットだけを持つ見えないボタン群
@@ -329,7 +329,7 @@ struct EditorWindow: View {
     private func openFile() {
         // 編集中の変更があれば、先に保存するか確認する
         if state.isDirty {
-            switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? "編集中のシーン") {
+            switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? loc("編集中のシーン")) {
             case .save: saveFile(confirmOverwrite: false); if state.isDirty { return }
             case .discard: break
             case .cancel: return
@@ -340,9 +340,9 @@ struct EditorWindow: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try state.load(from: url)
-            message = "読み込みました: \(url.lastPathComponent)"
+            message = loc("読み込みました: \(url.lastPathComponent)")
         } catch {
-            message = "読み込みエラー: \(error.localizedDescription)"
+            message = loc("読み込みエラー: \(error.localizedDescription)")
         }
     }
 
@@ -374,12 +374,12 @@ struct EditorWindow: View {
             try state.save(to: url)
             // メイン画面で同じファイルを開いているなら、リロードで反映できることを伝える
             if renderVM.currentSceneURL?.standardizedFileURL == url.standardizedFileURL {
-                message = "保存しました: \(url.lastPathComponent)  — メイン画面の「リロード」(⌘R) で反映できます"
+                message = loc("保存しました: \(url.lastPathComponent)  — メイン画面の「リロード」(⌘R) で反映できます")
             } else {
-                message = "保存しました: \(url.lastPathComponent)"
+                message = loc("保存しました: \(url.lastPathComponent)")
             }
         } catch {
-            message = "保存エラー: \(error.localizedDescription)"
+            message = loc("保存エラー: \(error.localizedDescription)")
         }
     }
 
@@ -387,18 +387,18 @@ struct EditorWindow: View {
     private func addModelFile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = ["gltf", "glb", "obj", "stl"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "追加する 3D モデルを選んでください (glTF は .bin や textures フォルダも同じ場所に必要です)"
+        panel.message = loc("追加する 3D モデルを選んでください (glTF は .bin や textures フォルダも同じ場所に必要です)")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         state.addModel(url: url)
-        message = "モデルを追加しました: \(url.lastPathComponent)  (エディタでは大きさの箱で表示されます)"
+        message = loc("モデルを追加しました: \(url.lastPathComponent)  (エディタでは大きさの箱で表示されます)")
     }
 
     /// 編集中のシーンをメイン画面のレンダラへ渡す
     private func sendToRenderer() {
         state.stopPlay()
         let base = state.fileURL?.deletingLastPathComponent().path ?? NSHomeDirectory()
-        renderVM.loadScene(state.scene, basePath: base, name: state.fileURL?.lastPathComponent ?? "(編集中のシーン)")
-        message = "メイン画面へ送りました。メイン画面でプレビュー/レンダリングできます。"
+        renderVM.loadScene(state.scene, basePath: base, name: state.fileURL?.lastPathComponent ?? loc("(編集中のシーン)"))
+        message = loc("メイン画面へ送りました。メイン画面でプレビュー/レンダリングできます。")
     }
 }
 
@@ -412,12 +412,12 @@ enum SaveConfirm {
     @MainActor
     static func askOverwrite(name: String) -> OverwriteChoice {
         let a = NSAlert()
-        a.messageText = "「\(name)」に上書き保存しますか？"
-        a.informativeText = "元のファイルの内容は置き換えられ、元に戻せません。"
+        a.messageText = loc("「\(name)」に上書き保存しますか？")
+        a.informativeText = loc("元のファイルの内容は置き換えられ、元に戻せません。")
         a.alertStyle = .warning
-        a.addButton(withTitle: "上書き保存")
-        a.addButton(withTitle: "別名で保存…")
-        a.addButton(withTitle: "キャンセル")
+        a.addButton(withTitle: loc("上書き保存"))
+        a.addButton(withTitle: loc("別名で保存…"))
+        a.addButton(withTitle: loc("キャンセル"))
         switch a.runModal() {
         case .alertFirstButtonReturn: return .overwrite
         case .alertSecondButtonReturn: return .saveAs
@@ -429,11 +429,11 @@ enum SaveConfirm {
     @MainActor
     static func askUnsaved(name: String) -> UnsavedChoice {
         let a = NSAlert()
-        a.messageText = "「\(name)」の変更を保存しますか？"
-        a.informativeText = "保存しないと、編集した内容は失われます。"
-        a.addButton(withTitle: "保存")
-        a.addButton(withTitle: "保存しない")
-        a.addButton(withTitle: "キャンセル")
+        a.messageText = loc("「\(name)」の変更を保存しますか？")
+        a.informativeText = loc("保存しないと、編集した内容は失われます。")
+        a.addButton(withTitle: loc("保存"))
+        a.addButton(withTitle: loc("保存しない"))
+        a.addButton(withTitle: loc("キャンセル"))
         switch a.runModal() {
         case .alertFirstButtonReturn: return .save
         case .alertSecondButtonReturn: return .discard
@@ -451,11 +451,11 @@ enum AnimationFileTypes {
     @MainActor
     static func askSaveURL(defaultName: String) -> URL? {
         let a = NSAlert()
-        a.messageText = "動きを保存する形式を選んでください"
-        a.informativeText = "JSON 式: このアプリのシーンに付け替えやすい形式 (.anim.json)\nglTF 式: 他のソフトでも使える標準形式 (.glb)。動きの対象は名前つきの空のノードとして入ります"
-        a.addButton(withTitle: "JSON 式 (.anim.json)")
-        a.addButton(withTitle: "glTF 式 (.glb)")
-        a.addButton(withTitle: "キャンセル")
+        a.messageText = loc("動きを保存する形式を選んでください")
+        a.informativeText = loc("JSON 式: このアプリのシーンに付け替えやすい形式 (.anim.json)\nglTF 式: 他のソフトでも使える標準形式 (.glb)。動きの対象は名前つきの空のノードとして入ります")
+        a.addButton(withTitle: loc("JSON 式 (.anim.json)"))
+        a.addButton(withTitle: loc("glTF 式 (.glb)"))
+        a.addButton(withTitle: loc("キャンセル"))
         let ext: String
         switch a.runModal() {
         case .alertFirstButtonReturn: ext = "anim.json"
@@ -463,7 +463,7 @@ enum AnimationFileTypes {
         default: return nil
         }
         let panel = NSSavePanel()
-        panel.title = "動きを保存"
+        panel.title = loc("動きを保存")
         panel.nameFieldStringValue = "\(defaultName).\(ext)"
         panel.allowedContentTypes = ext == "glb" ? [UTType(filenameExtension: "glb")].compactMap { $0 } : [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return nil }

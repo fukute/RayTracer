@@ -277,7 +277,7 @@ enum SpaceBattle {
                          "animation": ["interpolation": "catmullrom", "keyframes": keys] as [String: Any]])
         }
         // 守備側
-        objs.append(["type": "mesh", "name": "守護星", "material": "ship",
+        objs.append(["type": "mesh", "name": loc("守護星"), "material": "ship",
                      "mesh": ["file": "ships/d_fortress.glb", "useFileMaterials": true] as [String: Any],
                      "transform": ["position": [0, 0, 0], "rotation": [8, 0, 0], "scale": [1, 1, 1]] as [String: Any],
                      "animation": ["interpolation": "linear", "keyframes": [
@@ -289,7 +289,7 @@ enum SpaceBattle {
                 let t = Double(s) * 0.5
                 return ["time": r4(t), "position": r4(carrierPos(j, t)), "rotation": [0.0, 0.0, Double(j - 1) * 4]]
             }
-            ship("守備母艦\(j + 1)", "d_carrier", keys)
+            ship(loc("守備母艦\(j + 1)"), "d_carrier", keys)
         }
         let killsD: [(j: Int, k: Int, t: Double)] = [(1, 1, 6.6), (0, 3, 9.5)]     // 撃墜される守備機
         let killsA: [(m: Int, t: Double)] = [(5, 5.8), (11, 7.4)]                   // 撃墜される攻撃機
@@ -297,7 +297,7 @@ enum SpaceBattle {
         func killA(_ m: Int) -> Double? { killsA.first { $0.m == m }?.t }
         for j in 0..<3 {
             for k in 0..<8 {
-                ship("守備機\(j + 1)-\(k + 1)", "d_fighter", shipKeys({ defenderPos(j, k, $0) }, kill: killD(j, k)))
+                ship(loc("守備機\(j + 1)-\(k + 1)"), "d_fighter", shipKeys({ defenderPos(j, k, $0) }, kill: killD(j, k)))
             }
         }
         // 攻撃側
@@ -306,10 +306,10 @@ enum SpaceBattle {
                 let t = Double(s) * 0.5
                 return ["time": r4(t), "position": r4(cruiserPos(i, t)), "rotation": [0.0, 180.0, Double(i - 1) * -5]]
             }
-            ship("攻撃巡洋艦\(i + 1)", "a_cruiser", keys)
+            ship(loc("攻撃巡洋艦\(i + 1)"), "a_cruiser", keys)
         }
         for m in 0..<16 {
-            ship("攻撃機\(m + 1)", "a_fighter", shipKeys({ attackerPos(m, $0) }, kill: killA(m)))
+            ship(loc("攻撃機\(m + 1)"), "a_fighter", shipKeys({ attackerPos(m, $0) }, kill: killA(m)))
         }
 
         // 光弾 (撃つ瞬間だけ見える細い光の棒)
@@ -339,7 +339,7 @@ enum SpaceBattle {
         for (n, sh) in shotList.enumerated() {
             let p = sh.f(sh.t), d = norm(velocity(sh.f, sh.t))
             let start = p + d * 1.6, end = start + d * 22
-            objs.append(["type": "cylinder", "name": "光弾\(n + 1)", "material": sh.mat, "radius": 0.06, "height": 2.2,
+            objs.append(["type": "cylinder", "name": loc("光弾\(n + 1)"), "material": sh.mat, "radius": 0.06, "height": 2.2,
                          "transform": ["position": r4(start), "rotation": r4(aimEuler(d)), "scale": hide] as [String: Any],
                          "animation": ["interpolation": "linear", "keyframes": [
                             ["time": 0, "position": r4(start), "scale": hide] as [String: Any],
@@ -351,7 +351,7 @@ enum SpaceBattle {
         // 爆発 (撃墜の位置で光の球がふくらんで消える)
         let booms: [(Vec3, Double)] = killsD.map { (defenderPos($0.j, $0.k, $0.t), $0.t) } + killsA.map { (attackerPos($0.m, $0.t), $0.t) }
         for (n, b) in booms.enumerated() {
-            objs.append(["type": "sphere", "name": "爆発\(n + 1)", "material": "blast", "radius": 1.0,
+            objs.append(["type": "sphere", "name": loc("爆発\(n + 1)"), "material": "blast", "radius": 1.0,
                          "transform": ["position": r4(b.0), "scale": hide] as [String: Any],
                          "animation": ["interpolation": "smooth", "keyframes": [
                             ["time": 0, "scale": hide] as [String: Any],
@@ -365,7 +365,7 @@ enum SpaceBattle {
             let z = rng.next() * 2 - 1, a = rng.next() * 2 * .pi, r = (1 - z * z).squareRoot()
             let p = Vec3(r * cos(a), z, r * sin(a)) * 420
             let radius = ((0.5 + rng.next() * 0.9) * 1000).rounded() / 1000
-            objs.append(["type": "sphere", "name": "星\(n + 1)", "material": "star", "radius": radius,
+            objs.append(["type": "sphere", "name": loc("星\(n + 1)"), "material": "star", "radius": radius,
                          "transform": ["position": r4(p)] as [String: Any]])
         }
 

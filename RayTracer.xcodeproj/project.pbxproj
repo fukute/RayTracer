@@ -19,6 +19,7 @@
 		B010 /* RenderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A010 /* RenderEngine.swift */; };
 		B011 /* RenderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A011 /* RenderViewModel.swift */; };
 		B012 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A012 /* ContentView.swift */; };
+		B150 /* LanguageMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A150 /* LanguageMenu.swift */; };
 		B013 /* SceneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A013 /* SceneModel.swift */; };
 		B015 /* PathTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A015 /* PathTracer.swift */; };
 		B016 /* MP4Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A016 /* MP4Exporter.swift */; };
@@ -58,6 +59,8 @@
 		B138 /* MetalShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A138 /* MetalShaders.swift */; };
 		B139 /* MetalPathTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A139 /* MetalPathTracer.swift */; };
 		B140 /* SceneKitRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A140 /* SceneKitRenderer.swift */; };
+		B149 /* LocalizationEnglish.swift in Sources */ = {isa = PBXBuildFile; fileRef = A149 /* LocalizationEnglish.swift */; };
+		B148 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A148 /* Localization.swift */; };
 		B147 /* SpaceBattleSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A147 /* SpaceBattleSpec.swift */; };
 		B146 /* SpaceBattle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A146 /* SpaceBattle.swift */; };
 		B145 /* CameraWork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A145 /* CameraWork.swift */; };
@@ -79,6 +82,7 @@
 		A010 /* RenderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderEngine.swift; sourceTree = "<group>"; };
 		A011 /* RenderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderViewModel.swift; sourceTree = "<group>"; };
 		A012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A150 /* LanguageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageMenu.swift; sourceTree = "<group>"; };
 		A013 /* SceneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneModel.swift; sourceTree = "<group>"; };
 		A015 /* PathTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathTracer.swift; sourceTree = "<group>"; };
 		A016 /* MP4Exporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MP4Exporter.swift; sourceTree = "<group>"; };
@@ -118,6 +122,8 @@
 		A138 /* MetalShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalShaders.swift; sourceTree = "<group>"; };
 		A139 /* MetalPathTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalPathTracer.swift; sourceTree = "<group>"; };
 		A140 /* SceneKitRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneKitRenderer.swift; sourceTree = "<group>"; };
+		A149 /* LocalizationEnglish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationEnglish.swift; sourceTree = "<group>"; };
+		A148 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		A147 /* SpaceBattleSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceBattleSpec.swift; sourceTree = "<group>"; };
 		A146 /* SpaceBattle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceBattle.swift; sourceTree = "<group>"; };
 		A145 /* CameraWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraWork.swift; sourceTree = "<group>"; };
@@ -181,6 +187,8 @@
 				A016 /* MP4Exporter.swift */,
 				A120 /* Shapes.swift */,
 				A140 /* SceneKitRenderer.swift */,
+				A149 /* LocalizationEnglish.swift */,
+				A148 /* Localization.swift */,
 				A147 /* SpaceBattleSpec.swift */,
 				A146 /* SpaceBattle.swift */,
 				A145 /* CameraWork.swift */,
@@ -207,6 +215,7 @@
 			children = (
 				A011 /* RenderViewModel.swift */,
 				A012 /* ContentView.swift */,
+				A150 /* LanguageMenu.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -296,6 +305,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				ja,
+				en,
 				Base,
 			);
 			mainGroup = G000;
@@ -335,11 +345,14 @@
 				B010 /* RenderEngine.swift in Sources */,
 				B011 /* RenderViewModel.swift in Sources */,
 				B012 /* ContentView.swift in Sources */,
+				B150 /* LanguageMenu.swift in Sources */,
 				B013 /* SceneModel.swift in Sources */,
 				B015 /* PathTracer.swift in Sources */,
 				B016 /* MP4Exporter.swift in Sources */,
 				B120 /* Shapes.swift in Sources */,
 				B140 /* SceneKitRenderer.swift in Sources */,
+				B149 /* LocalizationEnglish.swift in Sources */,
+				B148 /* Localization.swift in Sources */,
 				B147 /* SpaceBattleSpec.swift in Sources */,
 				B146 /* SpaceBattle.swift in Sources */,
 				B145 /* CameraWork.swift in Sources */,

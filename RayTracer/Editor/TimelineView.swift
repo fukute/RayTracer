@@ -51,58 +51,58 @@ struct TimelineView: View {
         HStack(spacing: 10) {
             // 先頭へ / 再生・停止 / 末尾へ
             Button { state.stopPlay(); state.currentTime = 0 } label: { Image(systemName: "backward.end.fill") }
-                .help("先頭へ")
+                .help(loc("先頭へ"))
             Button { state.togglePlay() } label: {
                 Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
             }
-            .help(state.isPlaying ? "停止" : "再生 (ループ)")
+            .help(state.isPlaying ? loc("停止") : loc("再生 (ループ)"))
             Button { state.stopPlay(); state.currentTime = state.duration } label: { Image(systemName: "forward.end.fill") }
-                .help("末尾へ")
+                .help(loc("末尾へ"))
 
             Divider().frame(height: 16)
 
             // 現在時刻の数値入力
-            Text("時刻").font(.caption).foregroundStyle(.secondary)
+            Text(loc("時刻")).font(.caption).foregroundStyle(.secondary)
             TextField("", value: timeBinding, format: .number.precision(.fractionLength(2)))
                 .frame(width: 60).textFieldStyle(.roundedBorder)
-            Text("/ \(state.duration, specifier: "%.1f") 秒  (\(Int(state.fps)) fps)")
+            Text(loc("/ \(state.duration, specifier: "%.1f") 秒  (\(Int(state.fps)) fps)"))
                 .font(.caption).foregroundStyle(.secondary)
 
             Divider().frame(height: 16)
 
             // キー操作 (選択中の要素に対して)
-            Button { state.insertKeyframe() } label: { Label("キー挿入", systemImage: "diamond.fill") }
+            Button { state.insertKeyframe() } label: { Label(loc("キー挿入"), systemImage: "diamond.fill") }
                 .disabled(state.selection == .none)
-                .help("選択中の要素に、現在時刻でキーを打つ (I)")
-            Button { state.deleteKeyframe() } label: { Label("キー削除", systemImage: "diamond") }
+                .help(loc("選択中の要素に、現在時刻でキーを打つ (I)"))
+            Button { state.deleteKeyframe() } label: { Label(loc("キー削除"), systemImage: "diamond") }
                 .disabled(!state.hasKeyframe())
-                .help("現在時刻のキーを削除")
+                .help(loc("現在時刻のキーを削除"))
 
             // 補間方法 (オブジェクトとカメラのみ)
             if case .object = state.selection { interpolationMenu }
             if state.selection == .camera { interpolationMenu }
 
             Spacer()
-            Toggle("スナップ", isOn: $state.snapToFrame)
+            Toggle(loc("スナップ"), isOn: $state.snapToFrame)
                 .toggleStyle(.checkbox).font(.caption)
-                .help("キーの移動・時刻の指定を1フレーム単位にそろえる")
+                .help(loc("キーの移動・時刻の指定を1フレーム単位にそろえる"))
         }
         .controlSize(.small)
         .padding(.horizontal, 10).padding(.vertical, 5)
     }
 
     private var interpolationMenu: some View {
-        Picker("補間", selection: Binding(
+        Picker(loc("補間"), selection: Binding(
             get: { ["linear", "catmullrom"].contains(state.interpolationName(state.selection))
                        ? state.interpolationName(state.selection) : "smooth" },
             set: { state.setInterpolation(state.selection, $0) })
         ) {
-            Text("なめらか (各キーで減速)").tag("smooth")
-            Text("一定速度").tag("linear")
-            Text("曲線 (キーを通って止まらない)").tag("catmullrom")
+            Text(loc("なめらか (各キーで減速)")).tag("smooth")
+            Text(loc("一定速度")).tag("linear")
+            Text(loc("曲線 (キーを通って止まらない)")).tag("catmullrom")
         }
         .pickerStyle(.menu).frame(width: 130)
-        .help("キーとキーの間の動き方")
+        .help(loc("キーとキーの間の動き方"))
     }
 
     /// 時刻欄用: 0〜長さ の範囲にそろえる
@@ -125,7 +125,7 @@ struct TimelineView: View {
                         trackRow(track, width: width)
                     }
                     if tracks.isEmpty {
-                        Text("3Dビューで要素を選ぶと、ここに行が出ます。「キー挿入」で最初のキーを打つとアニメーションが始まります。")
+                        Text(loc("3Dビューで要素を選ぶと、ここに行が出ます。「キー挿入」で最初のキーを打つとアニメーションが始まります。"))
                             .font(.caption).foregroundStyle(.secondary).padding(16)
                     }
                 }
@@ -213,7 +213,7 @@ struct TimelineView: View {
             .frame(width: width, height: rowHeight)
             .coordinateSpace(name: space)
             .contextMenu {
-                Button("現在時刻にキーを挿入") {
+                Button(loc("現在時刻にキーを挿入")) {
                     state.recordUndo(); state.addKey(track.selection, at: state.currentTime)
                 }
             }
@@ -254,7 +254,7 @@ struct TimelineView: View {
                 state.currentTime = time
             }
             .contextMenu {
-                Button("このキーを削除", role: .destructive) {
+                Button(loc("このキーを削除"), role: .destructive) {
                     state.recordUndo(); state.removeKey(track.selection, at: time)
                 }
             }

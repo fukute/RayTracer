@@ -408,7 +408,7 @@ final class SceneBaker {
             guard let tm = loader.cachedShape(i) as? TriangleMesh else { return nil }
             b = SceneBaker.baked(tm)
         default:
-            print("ℹ️ GPU: 形 \(o.type) は三角形にできないため省略します")
+            print(loc("ℹ️ GPU: 形 \(o.type) は三角形にできないため省略します"))
             return nil
         }
         cache[i] = b

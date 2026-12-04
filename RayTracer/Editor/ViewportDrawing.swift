@@ -227,7 +227,7 @@ extension ViewportNSView {
 
     private func drawOverlay(_ ctx: CGContext, _ size: CGSize) {
         // ビュー名 (左上)
-        drawText(cam.kind.rawValue, at: CGPoint(x: 10, y: 8), size: 13)
+        drawText(cam.kind.localizedName, at: CGPoint(x: 10, y: 8), size: 13)
 
         // マウス位置のワールド座標 (3面図の右下)
         if cam.kind.isOrthographic, !mouseText.isEmpty {

@@ -397,23 +397,23 @@ final class GLTFSceneView: SCNView {
             menu.addItem(title)
             menu.addItem(.separator())
         }
-        item("選択物にフォーカス (F)", #selector(menuFocus), has)
-        item("材質を編集", #selector(menuMaterial), has)
-        item("位置・回転・拡大をリセット", #selector(menuReset), has)
+        item(loc("選択物にフォーカス (F)"), #selector(menuFocus), has)
+        item(loc("材質を編集"), #selector(menuMaterial), has)
+        item(loc("位置・回転・拡大をリセット"), #selector(menuReset), has)
         if st.ffd == nil {
             let hasMesh = st.selection.flatMap { s in st.doc.flatMap { GLTFDocument.int($0.node(s)["mesh"]) } } != nil
-            item("自由変形を開始", #selector(menuFFD), hasMesh)
+            item(loc("自由変形を開始"), #selector(menuFFD), hasMesh)
         } else {
-            item("自由変形を適用", #selector(menuFFDApply))
-            item("自由変形を取り消す", #selector(menuFFDCancel))
+            item(loc("自由変形を適用"), #selector(menuFFDApply))
+            item(loc("自由変形を取り消す"), #selector(menuFFDCancel))
         }
         menu.addItem(.separator())
-        item("複製 (Shift+D)", #selector(menuDuplicate), has)
-        item(has && st.hidden.contains(st.selection!) ? "表示する (H)" : "非表示にする (H)", #selector(menuHide), has)
-        item("削除 (Delete)", #selector(menuDelete), has)
+        item(loc("複製 (Shift+D)"), #selector(menuDuplicate), has)
+        item(has && st.hidden.contains(st.selection!) ? loc("表示する (H)") : loc("非表示にする (H)"), #selector(menuHide), has)
+        item(loc("削除 (Delete)"), #selector(menuDelete), has)
         menu.addItem(.separator())
-        item("全体を表示", #selector(menuFrameAll))
-        item(st.wireframe ? "ソリッド表示 (W)" : "ワイヤーフレーム表示 (W)", #selector(menuWire))
+        item(loc("全体を表示"), #selector(menuFrameAll))
+        item(st.wireframe ? loc("ソリッド表示 (W)") : loc("ワイヤーフレーム表示 (W)"), #selector(menuWire))
         return menu
     }
 

@@ -33,14 +33,14 @@ import simd
 /// メニューやツールバーで使う、種類の一覧 (内部名, 表示名)
 enum EditorCatalog {
     static let objects: [(String, String)] = [
-        ("sphere", "球"), ("box", "ボックス"), ("plane", "平面"),
-        ("cylinder", "円柱"), ("cone", "円錐"), ("torus", "トーラス"),
-        ("sierpinski", "シェルピンスキー"), ("cubeframe", "枠立方体"),
-        ("holedcube", "穴あき立方体"), ("gear", "歯車"), ("sdf", "SDF (ねじれ・合成)")
+        ("sphere", loc("球")), ("box", loc("ボックス")), ("plane", loc("平面")),
+        ("cylinder", loc("円柱")), ("cone", loc("円錐")), ("torus", loc("トーラス")),
+        ("sierpinski", loc("シェルピンスキー")), ("cubeframe", loc("枠立方体")),
+        ("holedcube", loc("穴あき立方体")), ("gear", loc("歯車")), ("sdf", loc("SDF (ねじれ・合成)"))
     ]
     static let lights: [(String, String)] = [
-        ("point", "点光源"), ("directional", "平行光源 (太陽)"), ("spot", "スポットライト"),
-        ("area", "面光源"), ("ambient", "環境光")
+        ("point", loc("点光源")), ("directional", loc("平行光源 (太陽)")), ("spot", loc("スポットライト")),
+        ("area", loc("面光源")), ("ambient", loc("環境光"))
     ]
 }
 
@@ -398,26 +398,26 @@ final class ViewportNSView: NSView {
             case .object(let i) where state.scene.objects.indices.contains(i):
                 title = state.scene.objects[i].name ?? state.scene.objects[i].type
             case .light(let i) where state.scene.lights.indices.contains(i):
-                title = "光源: " + state.scene.lights[i].type
-            case .object, .light: title = "(削除済み)"
-            default:             title = "カメラ"
+                title = loc("光源: ") + state.scene.lights[i].type
+            case .object, .light: title = loc("(削除済み)")
+            default:             title = loc("カメラ")
             }
             let header = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             header.isEnabled = false
             menu.addItem(header)
 
-            menu.addItem(menuItem("プロパティを編集…") { [state] in state!.inspectorTab = .object })
+            menu.addItem(menuItem(loc("プロパティを編集…")) { [state] in state!.inspectorTab = .object })
             if case .object = state.selection {
-                menu.addItem(menuItem("色・テクスチャ・材質を編集…") { [state] in state!.inspectorTab = .material })
+                menu.addItem(menuItem(loc("色・テクスチャ・材質を編集…")) { [state] in state!.inspectorTab = .material })
             }
-            menu.addItem(menuItem("キーフレームを挿入 (現在時刻)") { [state] in state!.insertKeyframe() })
+            menu.addItem(menuItem(loc("キーフレームを挿入 (現在時刻)")) { [state] in state!.insertKeyframe() })
             if state.selection != .camera {
-                menu.addItem(menuItem("複製") { [state] in state!.duplicateSelected() })
-                menu.addItem(menuItem("削除") { [state] in state!.deleteSelected() })
+                menu.addItem(menuItem(loc("複製")) { [state] in state!.duplicateSelected() })
+                menu.addItem(menuItem(loc("削除")) { [state] in state!.deleteSelected() })
             }
             if case .object(let i) = state.selection, state.scene.objects.indices.contains(i) {
                 let hidden = state.scene.objects[i].visible == false
-                menu.addItem(menuItem(hidden ? "表示する" : "非表示にする") { [state] in
+                menu.addItem(menuItem(hidden ? loc("表示する") : loc("非表示にする")) { [state] in
                     guard let st = state, st.scene.objects.indices.contains(i) else { return }
                     st.recordUndo()
                     st.scene.objects[i].visible = hidden
@@ -427,7 +427,7 @@ final class ViewportNSView: NSView {
         }
 
         // --- 追加メニュー (クリックした位置に置く) ---
-        let addObj = NSMenuItem(title: "オブジェクトを追加", action: nil, keyEquivalent: "")
+        let addObj = NSMenuItem(title: loc("オブジェクトを追加"), action: nil, keyEquivalent: "")
         let objSub = NSMenu()
         for (type, name) in EditorCatalog.objects {
             objSub.addItem(menuItem(name) { [state] in state!.addObject(type: type, at: at) })
@@ -435,7 +435,7 @@ final class ViewportNSView: NSView {
         addObj.submenu = objSub
         menu.addItem(addObj)
 
-        let addLit = NSMenuItem(title: "光源を追加", action: nil, keyEquivalent: "")
+        let addLit = NSMenuItem(title: loc("光源を追加"), action: nil, keyEquivalent: "")
         let litSub = NSMenu()
         for (type, name) in EditorCatalog.lights {
             litSub.addItem(menuItem(name) { [state] in state!.addLight(type: type, at: at) })
@@ -446,12 +446,12 @@ final class ViewportNSView: NSView {
         // --- ビューに関する操作 ---
         menu.addItem(.separator())
         if cam.kind == .perspective {
-            menu.addItem(menuItem("この視点をレンダリングカメラに設定") { [weak self] in
+            menu.addItem(menuItem(loc("この視点をレンダリングカメラに設定")) { [weak self] in
                 guard let self = self else { return }
                 self.state.alignCamera(position: self.cam.eye, target: self.cam.center)
             })
         }
-        menu.addItem(menuItem("ビューを初期位置に戻す") { [weak self] in
+        menu.addItem(menuItem(loc("ビューを初期位置に戻す")) { [weak self] in
             guard let self = self else { return }
             self.cam = ViewCamera(kind: self.cam.kind)
             if self.cam.kind.isOrthographic { self.cam.zoom = 40 }

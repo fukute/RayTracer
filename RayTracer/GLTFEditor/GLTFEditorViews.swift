@@ -62,11 +62,11 @@ struct GLTFEditorWindow: View {
     private var emptyView: some View {
         VStack(spacing: 14) {
             Image(systemName: "shippingbox").font(.system(size: 48)).foregroundStyle(.secondary)
-            Text("glTF / GLB ファイルを開いてください").font(.title3)
-            Text("ここにファイルをドロップしても開けます").foregroundStyle(.secondary)
+            Text(loc("glTF / GLB ファイルを開いてください")).font(.title3)
+            Text(loc("ここにファイルをドロップしても開けます")).foregroundStyle(.secondary)
             HStack {
-                Button("開く…") { openFile() }.controlSize(.large)
-                Button("新規作成") { state.newDocument() }.controlSize(.large)
+                Button(loc("開く…")) { openFile() }.controlSize(.large)
+                Button(loc("新規作成")) { state.newDocument() }.controlSize(.large)
             }
             if state.isLoading { ProgressView() }
         }
@@ -89,7 +89,7 @@ struct GLTFEditorWindow: View {
     private func viewport(_ kind: ViewKind) -> some View {
         GLTFViewport(state: state, kind: kind)
             .overlay(alignment: .topLeading) {
-                Text(kind.rawValue).font(.caption.bold()).foregroundStyle(.white.opacity(0.8))
+                Text(kind.localizedName).font(.caption.bold()).foregroundStyle(.white.opacity(0.8))
                     .padding(4).background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 4)).padding(6)
                     .allowsHitTesting(false)
             }
@@ -98,43 +98,43 @@ struct GLTFEditorWindow: View {
     // MARK: ツールバー
     private var toolbar: some View {
         HStack(spacing: 10) {
-            Button { newFile() } label: { Label("新規", systemImage: "doc.badge.plus") }
-                .help("空の glTF を作り、図形を追加して作る")
-            Button { openFile() } label: { Label("開く", systemImage: "folder") }
-            Button { save(as: false) } label: { Label("保存", systemImage: "square.and.arrow.down") }
+            Button { newFile() } label: { Label(loc("新規"), systemImage: "doc.badge.plus") }
+                .help(loc("空の glTF を作り、図形を追加して作る"))
+            Button { openFile() } label: { Label(loc("開く"), systemImage: "folder") }
+            Button { save(as: false) } label: { Label(loc("保存"), systemImage: "square.and.arrow.down") }
                 .keyboardShortcut("s").disabled(state.doc == nil)
-            Button { save(as: true) } label: { Label("別名で保存", systemImage: "square.and.arrow.down.on.square") }
+            Button { save(as: true) } label: { Label(loc("別名で保存"), systemImage: "square.and.arrow.down.on.square") }
                 .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(state.doc == nil)
-                .help(".glb (1ファイル) または .gltf (+.bin) で保存")
+                .help(loc(".glb (1ファイル) または .gltf (+.bin) で保存"))
 
             addMenu
 
             Divider().frame(height: 18)
             Button { state.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                .disabled(!state.canUndo).keyboardShortcut("z").help("元に戻す (⌘Z)")
+                .disabled(!state.canUndo).keyboardShortcut("z").help(loc("元に戻す (⌘Z)"))
             Button { state.redo() } label: { Image(systemName: "arrow.uturn.forward") }
-                .disabled(!state.canRedo).keyboardShortcut("z", modifiers: [.command, .shift]).help("やり直す (⇧⌘Z)")
+                .disabled(!state.canRedo).keyboardShortcut("z", modifiers: [.command, .shift]).help(loc("やり直す (⇧⌘Z)"))
 
             Divider().frame(height: 18)
             Picker("", selection: $state.tool) {
-                ForEach(ToolMode.allCases, id: \.self) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                ForEach(ToolMode.allCases, id: \.self) { Label($0.localizedName, systemImage: $0.icon).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 230)
-            Toggle("ワイヤーフレーム", isOn: $state.wireframe).toggleStyle(.checkbox)
-            Button { state.requestFrame(state.selection) } label: { Label("フォーカス", systemImage: "scope") }
-                .help("選択物 (なければ全体) に視点を合わせる (F)")
+            Toggle(loc("ワイヤーフレーム"), isOn: $state.wireframe).toggleStyle(.checkbox)
+            Button { state.requestFrame(state.selection) } label: { Label(loc("フォーカス"), systemImage: "scope") }
+                .help(loc("選択物 (なければ全体) に視点を合わせる (F)"))
 
             Spacer()
             if state.isLoading { ProgressView().controlSize(.small) }
             Picker("", selection: $quad) {
-                Text("4分割").tag(true)
-                Text("立体のみ").tag(false)
+                Text(loc("4分割")).tag(true)
+                Text(loc("立体のみ")).tag(false)
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 140)
-            Toggle("タイムライン", isOn: $showTimeline).toggleStyle(.checkbox)
-            Button { state.sendToRenderer(renderVM) } label: { Label("レンダリングへ", systemImage: "camera.filters") }
+            Toggle(loc("タイムライン"), isOn: $showTimeline).toggleStyle(.checkbox)
+            Button { state.sendToRenderer(renderVM) } label: { Label(loc("レンダリングへ"), systemImage: "camera.filters") }
                 .disabled(state.doc == nil)
-                .help("編集中のモデル (非表示のノードを除く) をメイン画面でレイトレーシング")
+                .help(loc("編集中のモデル (非表示のノードを除く) をメイン画面でレイトレーシング"))
         }
         .controlSize(.small)
         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -153,30 +153,30 @@ struct GLTFEditorWindow: View {
     /// 図形の追加メニュー (細かさも選べる)
     private var addMenu: some View {
         Menu {
-            Section("基本図形") {
+            Section(loc("基本図形")) {
                 ForEach(PrimitiveKind.allCases) { k in
-                    Button { state.addPrimitive(k) } label: { Label(k.rawValue, systemImage: k.icon) }
+                    Button { state.addPrimitive(k) } label: { Label(k.localizedName, systemImage: k.icon) }
                 }
             }
-            Section("光源") {
+            Section(loc("光源")) {
                 ForEach(GLTFEditorState.LightKind.allCases) { k in
-                    Button { state.addLight(k) } label: { Label(k.rawValue, systemImage: k.icon) }
+                    Button { state.addLight(k) } label: { Label(k.localizedName, systemImage: k.icon) }
                 }
             }
-            Section("視点") {
-                Button { state.addCameraFromView() } label: { Label("今の立体ビューの視点にカメラを追加", systemImage: "camera") }
+            Section(loc("視点")) {
+                Button { state.addCameraFromView() } label: { Label(loc("今の立体ビューの視点にカメラを追加"), systemImage: "camera") }
             }
-            Picker("図形の細かさ", selection: $state.primitiveDetail) {
-                Text("粗い (8)").tag(8)
-                Text("普通 (16)").tag(16)
-                Text("細かい (32)").tag(32)
-                Text("とても細かい (64)").tag(64)
+            Picker(loc("図形の細かさ"), selection: $state.primitiveDetail) {
+                Text(loc("粗い (8)")).tag(8)
+                Text(loc("普通 (16)")).tag(16)
+                Text(loc("細かい (32)")).tag(32)
+                Text(loc("とても細かい (64)")).tag(64)
             }
         } label: {
-            Label("追加", systemImage: "plus.circle")
+            Label(loc("追加"), systemImage: "plus.circle")
         }
         .menuStyle(.borderlessButton).fixedSize()
-        .help("基本図形・光源・カメラ (視点) を追加")
+        .help(loc("基本図形・光源・カメラ (視点) を追加"))
     }
 
     private func newFile() {
@@ -207,14 +207,14 @@ struct GLTFEditorWindow: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = gltfTypes
         panel.nameFieldStringValue = state.isUntitled ? "model.glb" : cur.deletingPathExtension().lastPathComponent + "-edit.glb"
-        panel.message = "拡張子 .glb なら 1 ファイル、.gltf なら .bin と 2 ファイルで保存します (画像は中に埋め込みます)"
+        panel.message = loc("拡張子 .glb なら 1 ファイル、.gltf なら .bin と 2 ファイルで保存します (画像は中に埋め込みます)")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         state.save(to: url)
     }
 
     /// 保存していない変更があるとき: 保存 / 保存しない / キャンセル。続けてよければ true
     private func confirmDiscard() -> Bool {
-        switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? "編集中のモデル") {
+        switch SaveConfirm.askUnsaved(name: state.fileURL?.lastPathComponent ?? loc("編集中のモデル")) {
         case .save:
             save(as: state.isUntitled)
             return !state.isDirty
@@ -231,10 +231,10 @@ struct GLTFOutlineView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("ノード").font(.headline)
+                Text(loc("ノード")).font(.headline)
                 Spacer()
-                Button { state.expandAll(true) } label: { Image(systemName: "plus.square") }.help("すべて開く")
-                Button { state.expandAll(false) } label: { Image(systemName: "minus.square") }.help("すべて閉じる")
+                Button { state.expandAll(true) } label: { Image(systemName: "plus.square") }.help(loc("すべて開く"))
+                Button { state.expandAll(false) } label: { Image(systemName: "minus.square") }.help(loc("すべて閉じる"))
             }
             .buttonStyle(.borderless)
             .padding(8)
@@ -286,7 +286,7 @@ struct GLTFOutlineView: View {
                 Image(systemName: hidden ? "eye.slash" : "eye").foregroundStyle(selected ? .white : .secondary)
             }
             .buttonStyle(.plain)
-            .help(hidden ? "表示する" : "非表示 (保存時は残り、レンダリングでは除かれます)")
+            .help(hidden ? loc("表示する") : loc("非表示 (保存時は残り、レンダリングでは除かれます)"))
         }
         .font(.callout)
         .padding(.horizontal, 6).padding(.vertical, 3)
@@ -294,11 +294,11 @@ struct GLTFOutlineView: View {
         .contentShape(Rectangle())
         .onTapGesture { state.select(row.id) }
         .contextMenu {
-            Button("フォーカス") { state.select(row.id); state.requestFrame(row.id) }
-            Button("複製") { state.duplicateNode(row.id) }
-            Button(hidden ? "表示する" : "非表示にする") { state.toggleHidden(row.id) }
+            Button(loc("フォーカス")) { state.select(row.id); state.requestFrame(row.id) }
+            Button(loc("複製")) { state.duplicateNode(row.id) }
+            Button(hidden ? loc("表示する") : loc("非表示にする")) { state.toggleHidden(row.id) }
             Divider()
-            Button("削除", role: .destructive) { state.deleteNode(row.id) }
+            Button(loc("削除"), role: .destructive) { state.deleteNode(row.id) }
         }
     }
 }
@@ -310,7 +310,7 @@ struct GLTFInspectorView: View {
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $state.inspectorTab) {
-                ForEach(GLTFEditorState.Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(GLTFEditorState.Tab.allCases, id: \.self) { Text($0.localizedName).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().padding(8)
             Divider()
@@ -335,19 +335,19 @@ struct GLTFNodeInspector: View {
     var body: some View {
         if let i = state.selection, let d = state.doc {
             VStack(alignment: .leading, spacing: 10) {
-                Text("名前").font(.caption).foregroundStyle(.secondary)
-                TextField("名前", text: Binding(get: { d.nodeName(i) }, set: { state.rename(i, $0) }))
+                Text(loc("名前")).font(.caption).foregroundStyle(.secondary)
+                TextField(loc("名前"), text: Binding(get: { d.nodeName(i) }, set: { state.rename(i, $0) }))
                     .textFieldStyle(.roundedBorder)
 
-                GroupBox("変換 (親から見た位置)") {
+                GroupBox(loc("変換 (親から見た位置)")) {
                     VStack(alignment: .leading, spacing: 8) {
-                        VecField(title: "位置", value: translation(i), step: 0.01)
-                        VecField(title: "回転 (度)", value: rotation(i), step: 0.5)
-                        VecField(title: "拡大率", value: scale(i), step: 0.01)
+                        VecField(title: loc("位置"), value: translation(i), step: 0.01)
+                        VecField(title: loc("回転 (度)"), value: rotation(i), step: 0.5)
+                        VecField(title: loc("拡大率"), value: scale(i), step: 0.01)
                         HStack {
-                            Button("リセット") { state.resetTransform(i) }
+                            Button(loc("リセット")) { state.resetTransform(i) }
                             Spacer()
-                            Button("一様に ×2") { var v = state.trs(i); v.s *= 2; state.setTRS(i, v, coalescing: "s2") }
+                            Button(loc("一様に ×2")) { var v = state.trs(i); v.s *= 2; state.setTRS(i, v, coalescing: "s2") }
                             Button("÷2") { var v = state.trs(i); v.s /= 2; state.setTRS(i, v, coalescing: "s2") }
                         }
                         .controlSize(.small)
@@ -363,9 +363,9 @@ struct GLTFNodeInspector: View {
                 }
 
                 if let mi = GLTFDocument.int(d.node(i)["mesh"]) {
-                    GroupBox("メッシュ: \(meshName(d, mi))") {
+                    GroupBox(loc("メッシュ: \(meshName(d, mi))")) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("三角形 \(d.triangleCount(mesh: mi))  /  プリミティブ \(d.primitiveCount(mesh: mi))")
+                            Text(loc("三角形 \(d.triangleCount(mesh: mi))  /  プリミティブ \(d.primitiveCount(mesh: mi))"))
                                 .font(.caption).foregroundStyle(.secondary)
                             ForEach(0..<d.primitiveCount(mesh: mi), id: \.self) { pi in
                                 primitiveRow(d, mi, pi)
@@ -376,12 +376,12 @@ struct GLTFNodeInspector: View {
                 }
 
                 HStack {
-                    Button { state.duplicateNode(i) } label: { Label("複製", systemImage: "plus.square.on.square") }
+                    Button { state.duplicateNode(i) } label: { Label(loc("複製"), systemImage: "plus.square.on.square") }
                     Button { state.toggleHidden(i) } label: {
-                        Label(state.hidden.contains(i) ? "表示" : "非表示", systemImage: "eye")
+                        Label(state.hidden.contains(i) ? loc("表示") : loc("非表示"), systemImage: "eye")
                     }
                     Spacer()
-                    Button(role: .destructive) { state.deleteNode(i) } label: { Label("削除", systemImage: "trash") }
+                    Button(role: .destructive) { state.deleteNode(i) } label: { Label(loc("削除"), systemImage: "trash") }
                 }
                 .controlSize(.small)
             }
@@ -389,7 +389,7 @@ struct GLTFNodeInspector: View {
             // そのため 1 文字入力・1 回の値の変更ごとに入力欄が作り直されて、続けて入力できなかった (光源・名前など)。
             // state を @ObservedObject で見ているので、作り直さなくても最新の値が表示される。
         } else {
-            Text("3D ビューかノード一覧で選択してください").foregroundStyle(.secondary)
+            Text(loc("3D ビューかノード一覧で選択してください")).foregroundStyle(.secondary)
         }
     }
 
@@ -402,16 +402,16 @@ struct GLTFNodeInspector: View {
         let prims = GLTFDocument.dicts(d.meshes[mi]["primitives"])
         let cur = GLTFDocument.int(prims[pi]["material"]) ?? -1
         return HStack {
-            Text("部品 \(pi)").font(.caption)
+            Text(loc("部品 \(pi)")).font(.caption)
             Picker("", selection: Binding(get: { cur }, set: { state.setPrimitiveMaterial(mesh: mi, prim: pi, material: $0) })) {
-                Text("(なし)").tag(-1)
+                Text(loc("(なし)")).tag(-1)
                 ForEach(0..<d.materials.count, id: \.self) { m in Text(materialName(d, m)).tag(m) }
             }
             .labelsHidden()
             Button { if cur >= 0 { state.selectedMaterial = cur; state.inspectorTab = .material } } label: {
                 Image(systemName: "paintpalette")
             }
-            .buttonStyle(.borderless).help("この材質を編集").disabled(cur < 0)
+            .buttonStyle(.borderless).help(loc("この材質を編集")).disabled(cur < 0)
         }
     }
 
@@ -432,7 +432,7 @@ struct GLTFNodeInspector: View {
 
 func materialName(_ d: GLTFDocument, _ m: Int) -> String {
     if d.materials.indices.contains(m), let n = d.materials[m]["name"] as? String, !n.isEmpty { return "\(m): \(n)" }
-    return "材質 \(m)"
+    return loc("材質 \(m)")
 }
 
 // MARK: 材質
@@ -443,17 +443,17 @@ struct GLTFMaterialInspector: View {
         if let d = state.doc {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Picker("材質", selection: $state.selectedMaterial) {
+                    Picker(loc("材質"), selection: $state.selectedMaterial) {
                         ForEach(0..<d.materials.count, id: \.self) { m in Text(materialName(d, m)).tag(m) }
                     }
                     Button { if let m = state.addMaterial() { state.selectedMaterial = m } } label: { Image(systemName: "plus") }
-                        .help("材質を追加")
+                        .help(loc("材質を追加"))
                 }
                 if d.materials.indices.contains(state.selectedMaterial) {
                     editor(state.selectedMaterial)
                         .id(state.selectedMaterial)          // 材質を切り替えたときだけ作り直す
                 } else {
-                    Text("材質がありません").foregroundStyle(.secondary)
+                    Text(loc("材質がありません")).foregroundStyle(.secondary)
                 }
             }
         }
@@ -463,58 +463,58 @@ struct GLTFMaterialInspector: View {
 
     @ViewBuilder
     private func editor(_ m: Int) -> some View {
-        TextField("名前", text: Binding(get: { state.materialValue(m, ["name"]) as? String ?? "" },
+        TextField(loc("名前"), text: Binding(get: { state.materialValue(m, ["name"]) as? String ?? "" },
                                        set: { state.setMaterialValue(m, ["name"], $0) }))
             .textFieldStyle(.roundedBorder)
 
-        GroupBox("基本 (PBR)") {
+        GroupBox(loc("基本 (PBR)")) {
             VStack(alignment: .leading, spacing: 8) {
-                ColorField(title: "ベースカラー (表示色)", value: baseColor(m))
-                SliderField(title: "不透明度", value: baseAlpha(m))
-                SliderField(title: "金属度", value: number(m, [pbr, "metallicFactor"], 1))
-                SliderField(title: "粗さ", value: number(m, [pbr, "roughnessFactor"], 1))
-                textureRow(m, "ベースカラー画像", [pbr, "baseColorTexture"])
-                textureRow(m, "金属/粗さ画像", [pbr, "metallicRoughnessTexture"])
-                textureRow(m, "法線マップ", ["normalTexture"])
-                textureRow(m, "環境遮蔽 (AO)", ["occlusionTexture"])
+                ColorField(title: loc("ベースカラー (表示色)"), value: baseColor(m))
+                SliderField(title: loc("不透明度"), value: baseAlpha(m))
+                SliderField(title: loc("金属度"), value: number(m, [pbr, "metallicFactor"], 1))
+                SliderField(title: loc("粗さ"), value: number(m, [pbr, "roughnessFactor"], 1))
+                textureRow(m, loc("ベースカラー画像"), [pbr, "baseColorTexture"])
+                textureRow(m, loc("金属/粗さ画像"), [pbr, "metallicRoughnessTexture"])
+                textureRow(m, loc("法線マップ"), ["normalTexture"])
+                textureRow(m, loc("環境遮蔽 (AO)"), ["occlusionTexture"])
             }
             .padding(4)
         }
 
-        GroupBox("発光") {
+        GroupBox(loc("発光")) {
             VStack(alignment: .leading, spacing: 8) {
-                ColorField(title: "発光色 (表示色)", value: emissive(m))
-                NumField(label: "強さ", value: number(m, ["extensions", "KHR_materials_emissive_strength", "emissiveStrength"], 1),
+                ColorField(title: loc("発光色 (表示色)"), value: emissive(m))
+                NumField(label: loc("強さ"), value: number(m, ["extensions", "KHR_materials_emissive_strength", "emissiveStrength"], 1),
                          step: 0.05, labelWidth: 40)
-                textureRow(m, "発光画像", ["emissiveTexture"])
+                textureRow(m, loc("発光画像"), ["emissiveTexture"])
             }
             .padding(4)
         }
 
-        GroupBox("透明・ガラス") {
+        GroupBox(loc("透明・ガラス")) {
             VStack(alignment: .leading, spacing: 8) {
-                Picker("透明の扱い", selection: Binding(
+                Picker(loc("透明の扱い"), selection: Binding(
                     get: { state.materialValue(m, ["alphaMode"]) as? String ?? "OPAQUE" },
                     set: { state.setMaterialValue(m, ["alphaMode"], $0 == "OPAQUE" ? nil : $0, coalescing: false) })) {
-                    Text("不透明").tag("OPAQUE")
-                    Text("切り抜き (MASK)").tag("MASK")
-                    Text("半透明 (BLEND)").tag("BLEND")
+                    Text(loc("不透明")).tag("OPAQUE")
+                    Text(loc("切り抜き (MASK)")).tag("MASK")
+                    Text(loc("半透明 (BLEND)")).tag("BLEND")
                 }
                 if (state.materialValue(m, ["alphaMode"]) as? String) == "MASK" {
-                    SliderField(title: "しきい値", value: number(m, ["alphaCutoff"], 0.5))
+                    SliderField(title: loc("しきい値"), value: number(m, ["alphaCutoff"], 0.5))
                 }
-                SliderField(title: "透過 (ガラス)", value: number(m, ["extensions", "KHR_materials_transmission", "transmissionFactor"], 0))
-                NumField(label: "屈折率", value: number(m, ["extensions", "KHR_materials_ior", "ior"], 1.5), step: 0.01, labelWidth: 50)
-                Toggle("両面を描く", isOn: Binding(get: { state.materialValue(m, ["doubleSided"]) as? Bool ?? false },
+                SliderField(title: loc("透過 (ガラス)"), value: number(m, ["extensions", "KHR_materials_transmission", "transmissionFactor"], 0))
+                NumField(label: loc("屈折率"), value: number(m, ["extensions", "KHR_materials_ior", "ior"], 1.5), step: 0.01, labelWidth: 50)
+                Toggle(loc("両面を描く"), isOn: Binding(get: { state.materialValue(m, ["doubleSided"]) as? Bool ?? false },
                                                   set: { state.setMaterialValue(m, ["doubleSided"], $0 ? true : nil, coalescing: false) }))
             }
             .padding(4)
         }
 
-        GroupBox("クリアコート (車の塗装など)") {
+        GroupBox(loc("クリアコート (車の塗装など)")) {
             VStack(alignment: .leading, spacing: 8) {
-                SliderField(title: "強さ", value: number(m, ["extensions", "KHR_materials_clearcoat", "clearcoatFactor"], 0))
-                SliderField(title: "粗さ", value: number(m, ["extensions", "KHR_materials_clearcoat", "clearcoatRoughnessFactor"], 0))
+                SliderField(title: loc("強さ"), value: number(m, ["extensions", "KHR_materials_clearcoat", "clearcoatFactor"], 0))
+                SliderField(title: loc("粗さ"), value: number(m, ["extensions", "KHR_materials_clearcoat", "clearcoatRoughnessFactor"], 0))
             }
             .padding(4)
         }
@@ -564,7 +564,7 @@ struct GLTFMaterialInspector: View {
         let info = state.materialValue(m, path) as? [String: Any]
         let ti = GLTFDocument.int(info?["index"])
         let ii = ti.flatMap { state.doc?.imageIndex(texture: $0) }
-        let name = ii.flatMap { state.doc?.imageName($0) } ?? "なし"
+        let name = ii.flatMap { state.doc?.imageName($0) } ?? loc("なし")
         return HStack(spacing: 6) {
             if let ii = ii, let d = state.doc, let img = state.builder.image(index: ii, doc: d) {
                 Image(decorative: img, scale: 1).resizable().interpolation(.medium)
@@ -577,9 +577,9 @@ struct GLTFMaterialInspector: View {
                 Text(name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            Button("変更…") { chooseImage(m, path) }.controlSize(.small)
+            Button(loc("変更…")) { chooseImage(m, path) }.controlSize(.small)
             Button { state.setMaterialValue(m, path, nil, coalescing: false) } label: { Image(systemName: "xmark.circle") }
-                .buttonStyle(.borderless).disabled(ti == nil).help("テクスチャを外す")
+                .buttonStyle(.borderless).disabled(ti == nil).help(loc("テクスチャを外す"))
         }
     }
 
@@ -606,7 +606,7 @@ struct GLTFInfoView: View {
                     }
                 }
                 Divider()
-                Text("このエディタはノードの配置・名前・材質・テクスチャを編集します。頂点・アニメーション・スキンなどのデータは変更せず、そのまま保存されます。")
+                Text(loc("このエディタはノードの配置・名前・材質・テクスチャを編集します。頂点・アニメーション・スキンなどのデータは変更せず、そのまま保存されます。"))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -620,46 +620,46 @@ struct GLTFFFDPanel: View {
     let node: Int
 
     var body: some View {
-        GroupBox("自由変形 (格子で形を変える)") {
+        GroupBox(loc("自由変形 (格子で形を変える)")) {
             VStack(alignment: .leading, spacing: 8) {
                 if let f = state.ffd, f.node == node {
-                    Text("黄色い制御点をドラッグ (立体ビューは床に平行、Shift で上下)。クリックで選ぶと下で座標を入力できます。")
+                    Text(loc("黄色い制御点をドラッグ (立体ビューは床に平行、Shift で上下)。クリックで選ぶと下で座標を入力できます。"))
                         .font(.caption).foregroundStyle(.secondary)
                     if let k = f.selected {
-                        VecField(title: "制御点 \(k) の位置", value: pointBinding(k), step: 0.01)
+                        VecField(title: loc("制御点 \(k) の位置"), value: pointBinding(k), step: 0.01)
                     }
-                    Text("ひな形 (何回でも重ねられます)").font(.caption).foregroundStyle(.secondary)
+                    Text(loc("ひな形 (何回でも重ねられます)")).font(.caption).foregroundStyle(.secondary)
                     HStack {
-                        Button("ねじる +") { state.applyFFDPreset(.twist(30)) }
+                        Button(loc("ねじる +")) { state.applyFFDPreset(.twist(30)) }
                         Button("−") { state.applyFFDPreset(.twist(-30)) }
                         Spacer()
-                        Button("先細り") { state.applyFFDPreset(.taper(0.75)) }
-                        Button("先太り") { state.applyFFDPreset(.taper(1.3)) }
+                        Button(loc("先細り")) { state.applyFFDPreset(.taper(0.75)) }
+                        Button(loc("先太り")) { state.applyFFDPreset(.taper(1.3)) }
                     }
                     HStack {
-                        Button("曲げ ↑") { state.applyFFDPreset(.bend(0.2)) }
+                        Button(loc("曲げ ↑")) { state.applyFFDPreset(.bend(0.2)) }
                         Button("↓") { state.applyFFDPreset(.bend(-0.2)) }
                         Spacer()
-                        Button("膨らむ") { state.applyFFDPreset(.bulge(0.25)) }
-                        Button("へこむ") { state.applyFFDPreset(.bulge(-0.2)) }
+                        Button(loc("膨らむ")) { state.applyFFDPreset(.bulge(0.25)) }
+                        Button(loc("へこむ")) { state.applyFFDPreset(.bulge(-0.2)) }
                     }
                     HStack {
-                        Button("格子をリセット") { state.applyFFDPreset(.reset) }
+                        Button(loc("格子をリセット")) { state.applyFFDPreset(.reset) }
                         Spacer()
-                        Button("取り消し") { state.endFFD(apply: false) }
-                        Button("適用") { state.endFFD(apply: true) }.buttonStyle(.borderedProminent)
+                        Button(loc("取り消し")) { state.endFFD(apply: false) }
+                        Button(loc("適用")) { state.endFFD(apply: true) }.buttonStyle(.borderedProminent)
                     }
                 } else if state.ffd != nil {
-                    Text("別のノードを自由変形中です").font(.caption).foregroundStyle(.secondary)
+                    Text(loc("別のノードを自由変形中です")).font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Picker("格子の細かさ", selection: $state.ffdResolution) {
-                        Text("2×2×2 (8点)").tag(1)
-                        Text("3×3×3 (27点)").tag(2)
-                        Text("4×4×4 (64点)").tag(3)
-                        Text("5×5×5 (125点)").tag(4)
+                    Picker(loc("格子の細かさ"), selection: $state.ffdResolution) {
+                        Text(loc("2×2×2 (8点)")).tag(1)
+                        Text(loc("3×3×3 (27点)")).tag(2)
+                        Text(loc("4×4×4 (64点)")).tag(3)
+                        Text(loc("5×5×5 (125点)")).tag(4)
                     }
-                    Button { state.beginFFD() } label: { Label("自由変形を開始", systemImage: "cube.transparent") }
-                    Text("ポリゴンが細かいほどなめらかに曲がります。図形を追加するときの「細かさ」で調整できます。")
+                    Button { state.beginFFD() } label: { Label(loc("自由変形を開始"), systemImage: "cube.transparent") }
+                    Text(loc("ポリゴンが細かいほどなめらかに曲がります。図形を追加するときの「細かさ」で調整できます。"))
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
@@ -686,9 +686,9 @@ struct GLTFLightPanel: View {
     let node: Int
 
     var body: some View {
-        GroupBox("光源 (KHR_lights_punctual)") {
+        GroupBox(loc("光源 (KHR_lights_punctual)")) {
             VStack(alignment: .leading, spacing: 8) {
-                Picker("種類", selection: Binding(
+                Picker(loc("種類"), selection: Binding(
                     get: { state.lightValue(node, ["type"]) as? String ?? "point" },
                     set: { t in
                         state.setLightValue(node, ["type"], t)
@@ -696,26 +696,26 @@ struct GLTFLightPanel: View {
                             state.setLightValue(node, ["spot"], ["innerConeAngle": 0.0, "outerConeAngle": Double.pi / 6])
                         }
                     })) {
-                    Text("平行光源 (太陽)").tag("directional")
-                    Text("点光源 (電球)").tag("point")
-                    Text("スポットライト").tag("spot")
+                    Text(loc("平行光源 (太陽)")).tag("directional")
+                    Text(loc("点光源 (電球)")).tag("point")
+                    Text(loc("スポットライト")).tag("spot")
                 }
-                ColorField(title: "色 (表示色)", value: color)
-                NumField(label: "強さ", value: number(["intensity"], 1), step: 0.05, labelWidth: 40)
+                ColorField(title: loc("色 (表示色)"), value: color)
+                NumField(label: loc("強さ"), value: number(["intensity"], 1), step: 0.05, labelWidth: 40)
                 let type = state.lightValue(node, ["type"]) as? String ?? "point"
                 if type == "spot" {
-                    NumField(label: "照らす角度 (度)", value: angle(["spot", "outerConeAngle"], 45), step: 0.5, labelWidth: 100)
-                    NumField(label: "芯の角度 (度)", value: angle(["spot", "innerConeAngle"], 0, min: 0), step: 0.5, labelWidth: 100)
+                    NumField(label: loc("照らす角度 (度)"), value: angle(["spot", "outerConeAngle"], 45), step: 0.5, labelWidth: 100)
+                    NumField(label: loc("芯の角度 (度)"), value: angle(["spot", "innerConeAngle"], 0, min: 0), step: 0.5, labelWidth: 100)
                 }
                 if type != "point" {
-                    GLTFAimFields(state: state, node: node, title: "光の向き", showRoll: false)
+                    GLTFAimFields(state: state, node: node, title: loc("光の向き"), showRoll: false)
                 }
                 if type != "directional" {
-                    NumField(label: "届く距離 (0=無限)", value: number(["range"], 0), step: 0.05, labelWidth: 110)
+                    NumField(label: loc("届く距離 (0=無限)"), value: number(["range"], 0), step: 0.05, labelWidth: 110)
                 }
                 Text(type == "directional"
-                     ? "向きは黄色い線の方向 (回転ツールで変更)。位置は影響しません。単位: lux"
-                     : (type == "spot" ? "黄色い線の方向を照らします。単位: カンデラ" : "全方向を照らします。単位: カンデラ"))
+                     ? loc("向きは黄色い線の方向 (回転ツールで変更)。位置は影響しません。単位: lux")
+                     : (type == "spot" ? loc("黄色い線の方向を照らします。単位: カンデラ") : loc("全方向を照らします。単位: カンデラ")))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .controlSize(.small).padding(4)
@@ -748,23 +748,23 @@ struct GLTFCameraPanel: View {
     let node: Int
 
     var body: some View {
-        GroupBox("カメラ (視点)") {
+        GroupBox(loc("カメラ (視点)")) {
             VStack(alignment: .leading, spacing: 8) {
-                NumField(label: "縦の画角 (度)", value: Binding(
+                NumField(label: loc("縦の画角 (度)"), value: Binding(
                     get: { (GLTFDocument.dbl(state.cameraValue(node, ["perspective", "yfov"])) ?? 0.7) * 180 / .pi },
                     set: { state.setCameraValue(node, ["perspective", "yfov"], min(max($0, 5), 150) * .pi / 180) }),
                          step: 0.5, labelWidth: 90)
-                GLTFAimFields(state: state, node: node, title: "カメラの向き", showRoll: true)
-                NumField(label: "手前の限界", value: Binding(
+                GLTFAimFields(state: state, node: node, title: loc("カメラの向き"), showRoll: true)
+                NumField(label: loc("手前の限界"), value: Binding(
                     get: { GLTFDocument.dbl(state.cameraValue(node, ["perspective", "znear"])) ?? 0.01 },
                     set: { state.setCameraValue(node, ["perspective", "znear"], max($0, 1e-4)) }),
                          step: 0.001, labelWidth: 90)
                 HStack {
-                    Button { state.lookThroughCamera(node) } label: { Label("このカメラから見る", systemImage: "eye") }
+                    Button { state.lookThroughCamera(node) } label: { Label(loc("このカメラから見る"), systemImage: "eye") }
                     Spacer()
-                    Button { moveToView() } label: { Label("今の視点に合わせる", systemImage: "camera.viewfinder") }
+                    Button { moveToView() } label: { Label(loc("今の視点に合わせる"), systemImage: "camera.viewfinder") }
                 }
-                Text("立体ビューで見え方を確認できます。レンダリングでは最初のカメラの視点が使われます。")
+                Text(loc("立体ビューで見え方を確認できます。レンダリングでは最初のカメラの視点が使われます。"))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .controlSize(.small).padding(4)
@@ -793,12 +793,12 @@ struct GLTFAimFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(title) (方位・仰角\(showRoll ? "・傾き" : "") / 度)").font(.caption).foregroundStyle(.secondary)
+            Text(loc("\(title) (方位・仰角\(showRoll ? loc("・傾き") : "") / 度)")).font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 6) {
-                NumField(label: "方位", value: component(0), step: 0.5, labelColor: .orange, labelWidth: 26)
-                NumField(label: "仰角", value: component(1), step: 0.5, labelColor: .orange, labelWidth: 26)
+                NumField(label: loc("方位"), value: component(0), step: 0.5, labelColor: .orange, labelWidth: 26)
+                NumField(label: loc("仰角"), value: component(1), step: 0.5, labelColor: .orange, labelWidth: 26)
                 if showRoll {
-                    NumField(label: "傾き", value: component(2), step: 0.5, labelColor: .orange, labelWidth: 26)
+                    NumField(label: loc("傾き"), value: component(2), step: 0.5, labelColor: .orange, labelWidth: 26)
                 }
             }
         }

@@ -32,38 +32,38 @@ struct GLTFTimelineView: View {
     private var controlBar: some View {
         HStack(spacing: 8) {
             Button { state.stopPlay(); state.currentTime = 0 } label: { Image(systemName: "backward.end.fill") }
-                .help("先頭へ")
+                .help(loc("先頭へ"))
             Button { state.jumpKey(forward: false) } label: { Image(systemName: "chevron.left.2") }
-                .help("前のキーへ")
+                .help(loc("前のキーへ"))
             Button { state.togglePlay() } label: { Image(systemName: state.isPlaying ? "pause.fill" : "play.fill") }
-                .help(state.isPlaying ? "停止" : "再生 (ループ)")
+                .help(state.isPlaying ? loc("停止") : loc("再生 (ループ)"))
             Button { state.jumpKey(forward: true) } label: { Image(systemName: "chevron.right.2") }
-                .help("次のキーへ")
+                .help(loc("次のキーへ"))
 
-            Text("時刻").font(.caption).foregroundStyle(.secondary)
+            Text(loc("時刻")).font(.caption).foregroundStyle(.secondary)
             TextField("", value: Binding(get: { state.currentTime },
                                          set: { state.stopPlay(); state.currentTime = min(max(0, $0), state.animDuration) }),
                       format: .number.precision(.fractionLength(2)))
                 .frame(width: 56).textFieldStyle(.roundedBorder)
-            Text("長さ").font(.caption).foregroundStyle(.secondary)
+            Text(loc("長さ")).font(.caption).foregroundStyle(.secondary)
             TextField("", value: Binding(get: { state.animDuration },
                                          set: { state.animDuration = max(0.1, $0); state.clipEdited = true }),
                       format: .number.precision(.fractionLength(1)))
                 .frame(width: 44).textFieldStyle(.roundedBorder)
-            Text("秒 \(Int(state.animFPS))fps").font(.caption).foregroundStyle(.secondary)
+            Text(loc("秒 \(Int(state.animFPS))fps")).font(.caption).foregroundStyle(.secondary)
 
             Divider().frame(height: 16)
             Button { if let n = state.selection { state.insertKey(node: n) } } label: {
-                Label("キー挿入", systemImage: "diamond.fill")
+                Label(loc("キー挿入"), systemImage: "diamond.fill")
             }
             .disabled(state.selection == nil)
-            .help("選択中のノードの位置・回転・拡大を、現在時刻のキーにする (I)")
+            .help(loc("選択中のノードの位置・回転・拡大を、現在時刻のキーにする (I)"))
             Button { if let n = state.selection { state.deleteKey(node: n, at: state.currentTime) } } label: {
-                Label("キー削除", systemImage: "diamond")
+                Label(loc("キー削除"), systemImage: "diamond")
             }
             .disabled(state.selection.map { !state.hasKey(node: $0, at: state.currentTime) } ?? true)
-            Toggle("オートキー", isOn: $state.autoKey).toggleStyle(.checkbox)
-                .help("ノードを動かすと、現在時刻にキーを自動で打つ")
+            Toggle(loc("オートキー"), isOn: $state.autoKey).toggleStyle(.checkbox)
+                .help(loc("ノードを動かすと、現在時刻にキーを自動で打つ"))
 
             Spacer()
             animationPicker
@@ -83,40 +83,40 @@ struct GLTFTimelineView: View {
                 }
             }
             Divider()
-            Button("新しいアニメーション") { state.newAnimation() }
+            Button(loc("新しいアニメーション")) { state.newAnimation() }
         } label: {
             Text(state.animationIndex < names.count ? names[state.animationIndex]
-                                                    : (state.clip.name.isEmpty ? "新しいアニメーション" : state.clip.name))
+                                                    : (state.clip.name.isEmpty ? loc("新しいアニメーション") : state.clip.name))
                 .font(.caption)
         }
         .menuStyle(.borderlessButton).fixedSize()
-        .help("編集する glTF アニメーション")
+        .help(loc("編集する glTF アニメーション"))
     }
 
     private var fileMenu: some View {
         Menu {
-            Button("動きを読み込む… (.anim.json / .glb / .gltf)") {
+            Button(loc("動きを読み込む… (.anim.json / .glb / .gltf)")) {
                 let panel = NSOpenPanel()
                 panel.allowedContentTypes = AnimationFileTypes.all
                 if panel.runModal() == .OK, let url = panel.url { state.importAnimation(url: url) }
             }
-            Button("動きを保存… (JSON 式 / glTF 式)") {
+            Button(loc("動きを保存… (JSON 式 / glTF 式)")) {
                 let base = state.fileURL?.deletingPathExtension().lastPathComponent ?? "motion"
                 if let url = AnimationFileTypes.askSaveURL(defaultName: base) { state.exportAnimation(url: url) }
             }
             .disabled(state.clip.isEmpty)
             Divider()
-            Menu("カメラワークを自動生成") {
+            Menu(loc("カメラワークを自動生成")) {
                 ForEach(CameraWork.allCases) { w in
-                    Button { state.generateCameraWork(w) } label: { Label(w.rawValue, systemImage: w.icon) }
+                    Button { state.generateCameraWork(w) } label: { Label(w.localizedName, systemImage: w.icon) }
                 }
             }
             if let n = state.selection, state.animatedNodes.contains(n) {
                 Divider()
-                Button("選択中のノードの動きを消す") { state.clearAnimation(node: n) }
+                Button(loc("選択中のノードの動きを消す")) { state.clearAnimation(node: n) }
             }
         } label: {
-            Label("動き", systemImage: "film")
+            Label(loc("動き"), systemImage: "film")
         }
         .menuStyle(.borderlessButton).fixedSize()
     }
@@ -137,7 +137,7 @@ struct GLTFTimelineView: View {
                     ruler(width: width)
                     ForEach(rows, id: \.self) { n in row(n, width: width) }
                     if rows.isEmpty {
-                        Text("ノードを選び、位置・回転・拡大を決めて「キー挿入」(I)。時刻を変えて動かし、もう一度キーを打つと動きになります。")
+                        Text(loc("ノードを選び、位置・回転・拡大を決めて「キー挿入」(I)。時刻を変えて動かし、もう一度キーを打つと動きになります。"))
                             .font(.caption).foregroundStyle(.secondary).padding(16)
                     }
                 }
@@ -206,8 +206,8 @@ struct GLTFTimelineView: View {
             .frame(width: width, height: rowHeight)
             .coordinateSpace(name: space)
             .contextMenu {
-                Button("現在時刻にキーを挿入") { state.insertKey(node: n) }
-                Button("このノードの動きを消す", role: .destructive) { state.clearAnimation(node: n) }
+                Button(loc("現在時刻にキーを挿入")) { state.insertKey(node: n) }
+                Button(loc("このノードの動きを消す"), role: .destructive) { state.clearAnimation(node: n) }
             }
         }
         .overlay(Divider(), alignment: .bottom)
@@ -235,7 +235,7 @@ struct GLTFTimelineView: View {
                 .onEnded { _ in dragNode = nil })
             .onTapGesture { state.stopPlay(); state.select(n); state.currentTime = t }
             .contextMenu {
-                Button("このキーを削除", role: .destructive) { state.deleteKey(node: n, at: t) }
+                Button(loc("このキーを削除"), role: .destructive) { state.deleteKey(node: n, at: t) }
             }
     }
 }

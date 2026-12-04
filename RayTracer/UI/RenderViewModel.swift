@@ -83,10 +83,10 @@ final class RenderViewModel: ObservableObject {
     func reloadScene() {
         let keepTime = currentTime
         if let url = currentSceneURL {
-            log("🔄 リロード: \(url.lastPathComponent)" + (overlay == nil ? "" : "  (メイン画面で付けた動きも付け直します)"))
+            log(loc("🔄 リロード: \(url.lastPathComponent)") + (overlay == nil ? "" : loc("  (メイン画面で付けた動きも付け直します)")))
             loadScene(from: url)
         } else if let m = lastMemoryScene {
-            log("🔄 リロード: \(m.name)")
+            log(loc("🔄 リロード: \(m.name)"))
             loadScene(m.scene, basePath: m.basePath, name: m.name)
         } else {
             return
@@ -102,10 +102,10 @@ final class RenderViewModel: ObservableObject {
     private func configure(_ eng: PathTracingEngine) {
         eng.options = RenderOptions(backend: renderBackend, denoise: denoise, adaptive: adaptive)
         eng.onLog = { [weak self] m in Task { @MainActor [weak self] in self?.log(m) } }
-        var parts = [renderBackend.rawValue]
-        if denoise { parts.append("ノイズ除去") }
-        if adaptive && renderBackend != .sceneKit { parts.append("適応サンプリング") }
-        log("   レンダラ: " + parts.joined(separator: " + "))
+        var parts = [renderBackend.localizedName]
+        if denoise { parts.append(loc("ノイズ除去")) }
+        if adaptive && renderBackend != .sceneKit { parts.append(loc("適応サンプリング")) }
+        log(loc("   レンダラ: ") + parts.joined(separator: " + "))
     }
 
     private var sceneLoader: SceneLoader?
@@ -124,10 +124,10 @@ final class RenderViewModel: ObservableObject {
         // 3D モデル (glTF / GLB / OBJ / STL) を直接開いた場合は、床・光源・カメラ付きのシーンに置く
         if ModelScene.modelExtensions.contains(url.pathExtension.lowercased()) {
             guard let scene = ModelScene.make(modelFile: url.lastPathComponent, name: url.deletingPathExtension().lastPathComponent) else {
-                renderState = .error("モデル用シーンを作れません")
+                renderState = .error(loc("モデル用シーンを作れません"))
                 return
             }
-            log("📦 3Dモデルを開きます: \(url.lastPathComponent) (読み込みに数秒かかることがあります)")
+            log(loc("📦 3Dモデルを開きます: \(url.lastPathComponent) (読み込みに数秒かかることがあります)"))
             loadScene(scene, basePath: url.deletingLastPathComponent().path, name: url.lastPathComponent,
                       overlay: overlay, hideFloors: overlayHidesFloor)
             return
@@ -144,7 +144,7 @@ final class RenderViewModel: ObservableObject {
                 await install(loader, name: url.lastPathComponent)
             } catch {
                 renderState = .error(error.localizedDescription)
-                log("❌ 読み込みエラー: \(error.localizedDescription)")
+                log(loc("❌ 読み込みエラー: \(error.localizedDescription)"))
             }
         }
     }
@@ -180,12 +180,12 @@ final class RenderViewModel: ObservableObject {
         self.sceneLoaded = true
         self.buildSceneInfo(loader)
 
-        log("✅ シーン読み込み完了: \(name)")
-        log("   オブジェクト: \(loader.sceneFile.objects.count)個 / マテリアル: \(loader.sceneFile.materials.count)個")
-        log("   光源: \(loader.sceneFile.lights.count)個")
-        log("   解像度: \(loader.settings.width)×\(loader.settings.height), SPP: \(loader.settings.samplesPerPixel)")
+        log(loc("✅ シーン読み込み完了: \(name)"))
+        log(loc("   オブジェクト: \(loader.sceneFile.objects.count)個 / マテリアル: \(loader.sceneFile.materials.count)個"))
+        log(loc("   光源: \(loader.sceneFile.lights.count)個"))
+        log(loc("   解像度: \(loader.settings.width)×\(loader.settings.height), SPP: \(loader.settings.samplesPerPixel)"))
         if loader.animation != nil {
-            log("   アニメーション: \(String(format: "%.1f", animationDuration))秒 @ \(Int(fps))fps")
+            log(loc("   アニメーション: \(String(format: "%.1f", animationDuration))秒 @ \(Int(fps))fps"))
         }
         renderState = .idle
         await renderPreview()
@@ -223,7 +223,7 @@ final class RenderViewModel: ObservableObject {
                 renderedImage = img
             }
             renderState = .done
-            log("✅ ミディアムレンダリング完了")
+            log(loc("✅ ミディアムレンダリング完了"))
         }
     }
 
@@ -236,7 +236,7 @@ final class RenderViewModel: ObservableObject {
             engine = eng
             configure(eng)
             renderStartTime = Date()
-            log("🎨 パストレーシング開始 (t=\(String(format: "%.2f", currentTime))s, SPP=\(loader.settings.samplesPerPixel))")
+            log(loc("🎨 パストレーシング開始 (t=\(String(format: "%.2f", currentTime))s, SPP=\(loader.settings.samplesPerPixel))"))
 
             eng.onProgress = { [weak self] progress, img in
                 Task { @MainActor [weak self] in
@@ -251,7 +251,7 @@ final class RenderViewModel: ObservableObject {
                 if let start = renderStartTime {
                     let elapsed = Date().timeIntervalSince(start)
                     renderStats.totalTime = elapsed
-                    log("✅ レンダリング完了！ (\(String(format: "%.1f", elapsed))秒)")
+                    log(loc("✅ レンダリング完了！ (\(String(format: "%.1f", elapsed))秒)"))
                 }
             }
         }
@@ -267,9 +267,9 @@ final class RenderViewModel: ObservableObject {
             configure(eng)
             renderStartTime = Date()
             let totalFrames = Int(animationDuration * fps)
-            log("🎬 アニメーション書き出し開始")
-            log("   形式: \(format.rawValue) | フレーム数: \(totalFrames) | \(String(format: "%.1f", animationDuration))秒")
-            log("   出力: \(outputURL.lastPathComponent)")
+            log(loc("🎬 アニメーション書き出し開始"))
+            log(loc("   形式: \(format.localizedName) | フレーム数: \(totalFrames) | \(String(format: "%.1f", animationDuration))秒"))
+            log(loc("   出力: \(outputURL.lastPathComponent)"))
             // 書き出し中も、描いているフレームの途中経過を画面に表示する
             eng.onProgress = { [weak self] _, img in
                 guard let img else { return }
@@ -283,10 +283,10 @@ final class RenderViewModel: ObservableObject {
                     let report = try await Task.detached(priority: .userInitiated) {
                         try SceneExporter.export(loader: loader, to: outputURL)
                     }.value
-                    log("✅ 動き付き glTF 書き出し完了: \(outputURL.lastPathComponent)")
-                    log("   物体 \(report.objects) 個 / 動く対象 \(report.animatedTargets) 個")
+                    log(loc("✅ 動き付き glTF 書き出し完了: \(outputURL.lastPathComponent)"))
+                    log(loc("   物体 \(report.objects) 個 / 動く対象 \(report.animatedTargets) 個"))
                     for n in report.notes { log("   ℹ️ \(n)") }
-                    if !report.skipped.isEmpty { log("   ⚠️ 三角形にできず省略: " + report.skipped.joined(separator: ", ")) }
+                    if !report.skipped.isEmpty { log(loc("   ⚠️ 三角形にできず省略: ") + report.skipped.joined(separator: ", ")) }
 
                 case .mp4:
                     try await eng.renderAnimationMP4(outputURL: outputURL) { [weak self] frame, total, progress in
@@ -294,11 +294,11 @@ final class RenderViewModel: ObservableObject {
                             self?.renderState = .renderingAnimation(frame: frame, total: total, progress: progress)
                             self?.renderStats.framesRendered = frame
                             if frame % 5 == 0 || frame == total {
-                                self?.log("   フレーム \(frame)/\(total) 完了")
+                                self?.log(loc("   フレーム \(frame)/\(total) 完了"))
                             }
                         }
                     }
-                    log("✅ MP4 書き出し完了: \(outputURL.lastPathComponent)")
+                    log(loc("✅ MP4 書き出し完了: \(outputURL.lastPathComponent)"))
 
                 case .pngSequence:
                     await eng.renderAnimationPNG(outputDir: outputURL) { [weak self] frame, total in
@@ -307,7 +307,7 @@ final class RenderViewModel: ObservableObject {
                             self?.renderState = .renderingAnimation(frame: frame, total: total, progress: p)
                         }
                     }
-                    log("✅ PNG シーケンス書き出し完了: \(outputURL.path)")
+                    log(loc("✅ PNG シーケンス書き出し完了: \(outputURL.path)"))
 
                 case .gif:
                     await eng.renderAnimationPNG(outputDir: outputURL) { [weak self] frame, total in
@@ -316,18 +316,18 @@ final class RenderViewModel: ObservableObject {
                             self?.renderState = .renderingAnimation(frame: frame, total: total, progress: p)
                         }
                     }
-                    log("✅ フレーム書き出し完了")
-                    log("   GIF変換コマンド: ffmpeg -r \(Int(fps)) -i frame_%04d.png output.gif")
+                    log(loc("✅ フレーム書き出し完了"))
+                    log(loc("   GIF変換コマンド: ffmpeg -r \(Int(fps)) -i frame_%04d.png output.gif"))
                 }
             } catch {
-                log("❌ エラー: \(error.localizedDescription)")
+                log(loc("❌ エラー: \(error.localizedDescription)"))
                 renderState = .error(error.localizedDescription)
                 return
             }
 
             if let start = renderStartTime {
                 let elapsed = Date().timeIntervalSince(start)
-                log("⏱ 総所要時間: \(String(format: "%.1f", elapsed))秒")
+                log(loc("⏱ 総所要時間: \(String(format: "%.1f", elapsed))秒"))
             }
             renderState = .done
         }
@@ -340,11 +340,11 @@ final class RenderViewModel: ObservableObject {
         var scene = loader.sceneFile
         if work.needsNoFloor, CameraWork.hideFloors(&scene) > 0 {
             overlayHidesFloor = true                     // 下からも見るので床を隠す (リロードしても隠したまま)
-            log("   床を隠しました (全方向のカメラワークのため。「付けた動きを外す」で戻ります)")
+            log(loc("   床を隠しました (全方向のカメラワークのため。「付けた動きを外す」で戻ります)"))
         }
         let msg = CameraWork.apply(work, to: &scene, duration: duration, fps: fps, spin: spin)
-        log("🎥 動きを自動生成: \(msg)")
-        applyMotion(scene, basePath: loader.basePath, name: "アニメーション付きシーン")
+        log(loc("🎥 動きを自動生成: \(msg)"))
+        applyMotion(scene, basePath: loader.basePath, name: loc("アニメーション付きシーン"))
     }
 
     /// 動きを付けたシーンを読み込み直す。ファイルから開いたシーンなら、動きだけを overlay として覚えて
@@ -364,17 +364,17 @@ final class RenderViewModel: ObservableObject {
 
     // MARK: - 宇宙戦闘シーンの生成
     func generateSpaceBattle(in dir: URL) {
-        log("🚀 宇宙戦闘シーンを生成中… (船のモデルと 12 秒のアニメーション)")
+        log(loc("🚀 宇宙戦闘シーンを生成中… (船のモデルと 12 秒のアニメーション)"))
         Task {
             do {
                 let url = try await Task.detached(priority: .userInitiated) {
                     try SpaceBattle.generate(into: dir)
                 }.value
-                log("✅ 生成しました: \(url.path)")
-                log("   守備側: 要塞星・母艦 3・戦闘機 24 / 攻撃側: 巡洋艦 3・戦闘機 16 / カメラは 4 カット")
+                log(loc("✅ 生成しました: \(url.path)"))
+                log(loc("   守備側: 要塞星・母艦 3・戦闘機 24 / 攻撃側: 巡洋艦 3・戦闘機 16 / カメラは 4 カット"))
                 loadScene(from: url)
             } catch {
-                log("❌ 生成エラー: \(error.localizedDescription)")
+                log(loc("❌ 生成エラー: \(error.localizedDescription)"))
             }
         }
     }
@@ -417,7 +417,7 @@ final class RenderViewModel: ObservableObject {
         guard overlay != nil || overlayHidesFloor else { return }
         overlay = nil
         overlayHidesFloor = false
-        log("↩︎ メイン画面で付けた動きを外しました")
+        log(loc("↩︎ メイン画面で付けた動きを外しました"))
         reloadScene()
     }
 
@@ -426,13 +426,13 @@ final class RenderViewModel: ObservableObject {
     func saveAnimation(to url: URL) {
         guard let loader = sceneLoader else { return }
         var clip = AnimClip.from(scene: loader.sceneFile)
-        guard !clip.isEmpty else { log("⚠️ このシーンには保存する動きがありません"); return }
+        guard !clip.isEmpty else { log(loc("⚠️ このシーンには保存する動きがありません")); return }
         clip.name = url.deletingPathExtension().deletingPathExtension().lastPathComponent
         do {
             try AnimationFile.save(clip, to: url)
-            log("💾 動きを保存しました: \(url.lastPathComponent)  (対象 \(clip.targets.count) 個)")
+            log(loc("💾 動きを保存しました: \(url.lastPathComponent)  (対象 \(clip.targets.count) 個)"))
         } catch {
-            log("❌ 動きの保存エラー: \(error.localizedDescription)")
+            log(loc("❌ 動きの保存エラー: \(error.localizedDescription)"))
         }
     }
 
@@ -443,12 +443,12 @@ final class RenderViewModel: ObservableObject {
             let clip = try AnimationFile.load(url)
             var scene = loader.sceneFile
             let r = clip.apply(to: &scene)
-            log("🎞 動きを読み込みました: \(url.lastPathComponent)  (付けた対象 \(r.applied) 個)")
-            if !r.missing.isEmpty { log("   ⚠️ シーンに見つからない対象: " + r.missing.joined(separator: ", ")) }
+            log(loc("🎞 動きを読み込みました: \(url.lastPathComponent)  (付けた対象 \(r.applied) 個)"))
+            if !r.missing.isEmpty { log(loc("   ⚠️ シーンに見つからない対象: ") + r.missing.joined(separator: ", ")) }
             guard r.applied > 0 else { return }
-            applyMotion(scene, basePath: loader.basePath, name: "動き付き: \(url.lastPathComponent)")
+            applyMotion(scene, basePath: loader.basePath, name: loc("動き付き: \(url.lastPathComponent)"))
         } catch {
-            log("❌ 動きの読み込みエラー: \(error.localizedDescription)")
+            log(loc("❌ 動きの読み込みエラー: \(error.localizedDescription)"))
         }
     }
 
@@ -465,7 +465,7 @@ final class RenderViewModel: ObservableObject {
     func saveImage(to url: URL) {
         guard let img = renderedImage else { return }
         savePNG(image: img, to: url)
-        log("💾 保存完了: \(url.lastPathComponent)")
+        log(loc("💾 保存完了: \(url.lastPathComponent)"))
     }
 
     // MARK: - Animation Playback
@@ -537,13 +537,13 @@ final class RenderViewModel: ObservableObject {
 
     var statusText: String {
         switch renderState {
-        case .idle:        return "待機中"
-        case .loading:     return "読み込み中..."
-        case .previewing:  return "プレビュー生成中..."
-        case .rendering(let p): return "レンダリング中 \(Int(p*100))%"
-        case .renderingAnimation(let f, let t, _): return "フレーム \(f) / \(t)"
-        case .done:        return "完了"
-        case .error(let e): return "エラー: \(e)"
+        case .idle:        return loc("待機中")
+        case .loading:     return loc("読み込み中...")
+        case .previewing:  return loc("プレビュー生成中...")
+        case .rendering(let p): return loc("レンダリング中 \(Int(p*100))%")
+        case .renderingAnimation(let f, let t, _): return loc("フレーム \(f) / \(t)")
+        case .done:        return loc("完了")
+        case .error(let e): return loc("エラー: \(e)")
         }
     }
 
@@ -555,13 +555,13 @@ final class RenderViewModel: ObservableObject {
     }
 
     private func buildSceneInfo(_ loader: SceneLoader) {
-        var lines = ["📦 オブジェクト:"]
+        var lines = [loc("📦 オブジェクト:")]
         for obj in loader.sceneFile.objects { lines.append("  • [\(obj.type)] \(obj.name ?? obj.material)") }
-        lines.append("\n💡 光源:")
+        lines.append(loc("\n💡 光源:"))
         for light in loader.sceneFile.lights {
-            lines.append("  • \(light.type)  強度: \(light.intensity)")
+            lines.append(loc("  • \(light.type)  強度: \(light.intensity)"))
         }
-        lines.append("\n🎨 マテリアル:")
+        lines.append(loc("\n🎨 マテリアル:"))
         for (k, m) in loader.sceneFile.materials { lines.append("  • \(k) [\(m.type)]") }
         sceneInfo = lines.joined(separator: "\n")
     }

@@ -130,7 +130,7 @@ final class GLTFEditorState: ObservableObject {
     // MARK: - 開く・保存
     func open(url: URL) {
         isLoading = true
-        message = "読み込み中: \(url.lastPathComponent)"
+        message = loc("読み込み中: \(url.lastPathComponent)")
         Task {
             do {
                 let d = try await Task.detached(priority: .userInitiated) { try GLTFDocument(url: url) }.value
@@ -147,9 +147,9 @@ final class GLTFEditorState: ObservableObject {
                 rebuild()
                 isDirty = false
                 requestFrame(nil)
-                message = "開きました: \(url.lastPathComponent)  (ノード \(d.nodes.count) / 材質 \(d.materials.count))"
+                message = loc("開きました: \(url.lastPathComponent)  (ノード \(d.nodes.count) / 材質 \(d.materials.count))")
             } catch {
-                message = "読み込みエラー: \(error.localizedDescription)"
+                message = loc("読み込みエラー: \(error.localizedDescription)")
             }
             isLoading = false
         }
@@ -171,7 +171,7 @@ final class GLTFEditorState: ObservableObject {
         rebuild()
         isDirty = false
         requestFrame(nil)
-        message = "新規作成しました。「追加」から図形を置けます。"
+        message = loc("新規作成しました。「追加」から図形を置けます。")
     }
 
     // MARK: - 図形の追加
@@ -187,23 +187,23 @@ final class GLTFEditorState: ObservableObject {
         let mesh = GLTFPrimitives.make(kind, size: size, detail: primitiveDetail)
         // 図形ごとに専用の材質を作る (色を個別に変えられるように)
         var ms = d.materials
-        var mat: [String: Any] = ["name": "\(kind.rawValue)の材質",
+        var mat: [String: Any] = ["name": loc("\(kind.localizedName)の材質"),
                                   "pbrMetallicRoughness": ["baseColorFactor": [0.8, 0.8, 0.8, 1.0], "metallicFactor": 0.0,
                                                            "roughnessFactor": 0.5]]
         if kind == .plane { mat["doubleSided"] = true }
         ms.append(mat)
         d.setArray("materials", ms)
-        let mi = d.addMesh(name: kind.rawValue, data: mesh, material: ms.count - 1)
+        let mi = d.addMesh(name: kind.localizedName, data: mesh, material: ms.count - 1)
         // 置く場所: 空なら原点、そうでなければ今のモデルの横 (重ならないように)
         let y = Double(size / 2) + (empty ? 0 : Double(lo.y))
         let pos = empty ? SIMD3<Double>(0, Double(size / 2), 0)
                         : SIMD3<Double>(Double(hi.x) + Double(size) * 0.8, y, Double((lo.z + hi.z) / 2))
-        let node = d.addNode(name: kind.rawValue, mesh: mi, translation: pos, parent: nil)
+        let node = d.addNode(name: kind.localizedName, mesh: mi, translation: pos, parent: nil)
         rebuild()
         select(node)
         selectedMaterial = ms.count - 1
         requestFrame(nil)
-        message = "\(kind.rawValue)を追加しました (三角形 \(mesh.indices.count / 3))。インスペクタの「自由変形」で形を変えられます。"
+        message = loc("\(kind.localizedName)を追加しました (三角形 \(mesh.indices.count / 3))。インスペクタの「自由変形」で形を変えられます。")
     }
 
     // MARK: - 光源・カメラ (視点) の追加と編集
@@ -245,7 +245,7 @@ final class GLTFEditorState: ObservableObject {
         }
         rebuild()
         select(node)
-        message = "\(kind.rawValue)を追加しました。移動・回転ツールで位置と向きを、ノードタブで色と強さを変えられます。"
+        message = loc("\(kind.localizedName)を追加しました。移動・回転ツールで位置と向きを、ノードタブで色と強さを変えられます。")
     }
 
     /// 立体ビューの今の視点にカメラを置く
@@ -257,7 +257,7 @@ final class GLTFEditorState: ObservableObject {
         let node = d.addCamera(eye: perspectiveEye, target: perspectiveTarget, yfovDegrees: perspectiveFov)
         rebuild()
         select(node)
-        message = "今の立体ビューの視点にカメラを追加しました。レンダリング時にこの視点が使われます (最初のカメラ)。"
+        message = loc("今の立体ビューの視点にカメラを追加しました。レンダリング時にこの視点が使われます (最初のカメラ)。")
     }
 
     /// 選択中のカメラノードの視点で、立体ビューを見る
@@ -301,7 +301,7 @@ final class GLTFEditorState: ObservableObject {
     /// 選択中のノードのメッシュを、制御点の格子で包む
     func beginFFD() {
         guard let d = doc, let i = selection, GLTFDocument.int(d.node(i)["mesh"]) != nil else {
-            message = "メッシュを持つノードを選んでください"
+            message = loc("メッシュを持つノードを選んでください")
             return
         }
         recordUndo()
@@ -314,7 +314,7 @@ final class GLTFEditorState: ObservableObject {
             for v in p.positions { lo = pointwiseMin(lo, v); hi = pointwiseMax(hi, v) }
             prims.append((pi, p.positions, p.indices, p.uvs))
         }
-        guard !prims.isEmpty else { message = "変形できる三角形がありません"; return }
+        guard !prims.isEmpty else { message = loc("変形できる三角形がありません"); return }
         // 薄い方向 (平面など) にも少し厚みを持たせる。格子は少し大きめに包む
         let ext = hi - lo
         let pad = max(ext.x, max(ext.y, ext.z)) * 0.05
@@ -327,7 +327,7 @@ final class GLTFEditorState: ObservableObject {
                          })
         rebuild()
         updateFFDView()
-        message = "自由変形: 黄色い制御点をドラッグして形を変え、「適用」で確定します"
+        message = loc("自由変形: 黄色い制御点をドラッグして形を変え、「適用」で確定します")
     }
 
     /// 制御点を動かした結果を画面に出す (まだ文書には書き込まない)
@@ -389,9 +389,9 @@ final class GLTFEditorState: ObservableObject {
                 d.replacePrimitiveGeometry(mesh: f.mesh, prim: p.pi, positions: pos, normals: nrm)
             }
             isDirty = true
-            message = "自由変形を適用しました (元に戻す ⌘Z で戻せます)"
+            message = loc("自由変形を適用しました (元に戻す ⌘Z で戻せます)")
         } else {
-            message = "自由変形を取り消しました"
+            message = loc("自由変形を取り消しました")
         }
         builder.showFFD(node: nil, lattice: nil, selected: nil)
         rebuild()
@@ -408,9 +408,9 @@ final class GLTFEditorState: ObservableObject {
             try d.adopt(savedURL: url)
             isDirty = false
             rebuild()
-            message = "保存しました: \(url.lastPathComponent)"
+            message = loc("保存しました: \(url.lastPathComponent)")
         } catch {
-            message = "保存エラー: \(error.localizedDescription)"
+            message = loc("保存エラー: \(error.localizedDescription)")
         }
     }
 
@@ -424,9 +424,9 @@ final class GLTFEditorState: ObservableObject {
         do {
             try d.save(to: url, excluding: hidden)
             vm.loadScene(from: url)
-            message = "メイン画面へ送りました。メイン画面でプレビュー・レンダリングできます。"
+            message = loc("メイン画面へ送りました。メイン画面でプレビュー・レンダリングできます。")
         } catch {
-            message = "書き出しエラー: \(error.localizedDescription)"
+            message = loc("書き出しエラー: \(error.localizedDescription)")
         }
     }
 
@@ -489,7 +489,7 @@ final class GLTFEditorState: ObservableObject {
         d.detachNode(i)
         selection = nil
         rebuild()
-        message = "削除しました: \(d.nodeName(i))"
+        message = loc("削除しました: \(d.nodeName(i))")
     }
 
     func duplicateNode(_ i: Int) {
@@ -562,9 +562,9 @@ final class GLTFEditorState: ObservableObject {
             d.updateMaterial(m) { GLTFEditorState.setPath(&$0, path[...], ["index": t]) }
             builder.applyMaterial(m, doc: d)
             revision += 1
-            message = "テクスチャを設定しました: \(url.lastPathComponent)"
+            message = loc("テクスチャを設定しました: \(url.lastPathComponent)")
         } catch {
-            message = "画像を読めません: \(error.localizedDescription)"
+            message = loc("画像を読めません: \(error.localizedDescription)")
         }
     }
 
@@ -573,7 +573,7 @@ final class GLTFEditorState: ObservableObject {
         guard let d = doc else { return nil }
         recordUndo()
         var ms = d.materials
-        ms.append(["name": "新しい材質 \(ms.count)",
+        ms.append(["name": loc("新しい材質 \(ms.count)"),
                    "pbrMetallicRoughness": ["baseColorFactor": [0.8, 0.8, 0.8, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.5]])
         d.setArray("materials", ms)
         builder.applyMaterial(ms.count - 1, doc: d)

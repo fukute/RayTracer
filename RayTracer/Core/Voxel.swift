@@ -141,7 +141,7 @@ enum VoxelBuilder {
                 }
             }
         }
-        print("🧱 ボクセル: \(nx)×\(ny)×\(nz) マス, 中身 \(filled)")
+        print(loc("🧱 ボクセル: \(nx)×\(ny)×\(nz) マス, 中身 \(filled)"))
         if filled == 0 { return nil }
         return VoxelGrid(nx: nx, ny: ny, nz: nz, cell: cfg.cellSize, cells: cells, materials: mats)
     }
