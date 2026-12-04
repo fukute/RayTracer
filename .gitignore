@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcscmblueprint
+
+# 書き出し結果
+*.mp4
+render_output/
+
+# Python
+__pycache__/
+*.pyc

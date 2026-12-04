@@ -1,0 +1,589 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B001 /* RayTracerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A001 /* RayTracerApp.swift */; };
+		B002 /* Math.swift in Sources */ = {isa = PBXBuildFile; fileRef = A002 /* Math.swift */; };
+		B003 /* Texture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A003 /* Texture.swift */; };
+		B004 /* Material.swift in Sources */ = {isa = PBXBuildFile; fileRef = A004 /* Material.swift */; };
+		B005 /* Hittable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005 /* Hittable.swift */; };
+		B006 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A006 /* Camera.swift */; };
+		B007 /* Light.swift in Sources */ = {isa = PBXBuildFile; fileRef = A007 /* Light.swift */; };
+		B008 /* Integrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A008 /* Integrator.swift */; };
+		B009 /* SceneLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A009 /* SceneLoader.swift */; };
+		B010 /* RenderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A010 /* RenderEngine.swift */; };
+		B011 /* RenderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A011 /* RenderViewModel.swift */; };
+		B012 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A012 /* ContentView.swift */; };
+		B013 /* SceneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A013 /* SceneModel.swift */; };
+		B015 /* PathTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A015 /* PathTracer.swift */; };
+		B016 /* MP4Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A016 /* MP4Exporter.swift */; };
+		B014 /* SampleScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A014 /* SampleScene.swift */; };
+		B100 /* AnimEval.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100 /* AnimEval.swift */; };
+		B101 /* AnimationEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A101 /* AnimationEditing.swift */; };
+		B102 /* EditorBindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A102 /* EditorBindings.swift */; };
+		B103 /* EditorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A103 /* EditorState.swift */; };
+		B104 /* EditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A104 /* EditorWindow.swift */; };
+		B105 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A105 /* InspectorView.swift */; };
+		B106 /* MaterialInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A106 /* MaterialInspector.swift */; };
+		B107 /* OutlinerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A107 /* OutlinerView.swift */; };
+		B108 /* Projection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A108 /* Projection.swift */; };
+		B109 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A109 /* TimelineView.swift */; };
+		B110 /* ViewportDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A110 /* ViewportDrawing.swift */; };
+		B111 /* ViewportNSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A111 /* ViewportNSView.swift */; };
+		B112 /* Wireframe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A112 /* Wireframe.swift */; };
+		B120 /* Shapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A120 /* Shapes.swift */; };
+		B121 /* SDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = A121 /* SDF.swift */; };
+		B122 /* Mesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A122 /* Mesh.swift */; };
+		B123 /* Voxel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A123 /* Voxel.swift */; };
+		B124 /* FastRandom.swift in Sources */ = {isa = PBXBuildFile; fileRef = A124 /* FastRandom.swift */; };
+		B125 /* TriangleMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A125 /* TriangleMesh.swift */; };
+		B126 /* GLTFMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = A126 /* GLTFMaterial.swift */; };
+		B127 /* GLTFLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A127 /* GLTFLoader.swift */; };
+		B128 /* ModelScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A128 /* ModelScene.swift */; };
+		B130 /* GLTFDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A130 /* GLTFDocument.swift */; };
+		B131 /* GLTFSceneBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A131 /* GLTFSceneBuilder.swift */; };
+		B132 /* GLTFEditorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A132 /* GLTFEditorState.swift */; };
+		B133 /* GLTFViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A133 /* GLTFViewport.swift */; };
+		B134 /* GLTFEditorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A134 /* GLTFEditorViews.swift */; };
+		B135 /* GLTFPrimitives.swift in Sources */ = {isa = PBXBuildFile; fileRef = A135 /* GLTFPrimitives.swift */; };
+		B144 /* GLTFTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A144 /* GLTFTimelineView.swift */; };
+		B143 /* GLTFAnimationEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A143 /* GLTFAnimationEditing.swift */; };
+		B136 /* SceneBaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A136 /* SceneBaker.swift */; };
+		B137 /* Denoiser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137 /* Denoiser.swift */; };
+		B138 /* MetalShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A138 /* MetalShaders.swift */; };
+		B139 /* MetalPathTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A139 /* MetalPathTracer.swift */; };
+		B140 /* SceneKitRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A140 /* SceneKitRenderer.swift */; };
+		B147 /* SpaceBattleSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A147 /* SpaceBattleSpec.swift */; };
+		B146 /* SpaceBattle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A146 /* SpaceBattle.swift */; };
+		B145 /* CameraWork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A145 /* CameraWork.swift */; };
+		B142 /* SceneExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A142 /* SceneExporter.swift */; };
+		B141 /* AnimClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = A141 /* AnimClip.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A000 /* RayTracer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RayTracer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A001 /* RayTracerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RayTracerApp.swift; sourceTree = "<group>"; };
+		A002 /* Math.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Math.swift; sourceTree = "<group>"; };
+		A003 /* Texture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Texture.swift; sourceTree = "<group>"; };
+		A004 /* Material.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Material.swift; sourceTree = "<group>"; };
+		A005 /* Hittable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hittable.swift; sourceTree = "<group>"; };
+		A006 /* Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		A007 /* Light.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Light.swift; sourceTree = "<group>"; };
+		A008 /* Integrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Integrator.swift; sourceTree = "<group>"; };
+		A009 /* SceneLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneLoader.swift; sourceTree = "<group>"; };
+		A010 /* RenderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderEngine.swift; sourceTree = "<group>"; };
+		A011 /* RenderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderViewModel.swift; sourceTree = "<group>"; };
+		A012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A013 /* SceneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneModel.swift; sourceTree = "<group>"; };
+		A015 /* PathTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathTracer.swift; sourceTree = "<group>"; };
+		A016 /* MP4Exporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MP4Exporter.swift; sourceTree = "<group>"; };
+		A014 /* SampleScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleScene.swift; sourceTree = "<group>"; };
+		A100 /* AnimEval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimEval.swift; sourceTree = "<group>"; };
+		A101 /* AnimationEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationEditing.swift; sourceTree = "<group>"; };
+		A102 /* EditorBindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorBindings.swift; sourceTree = "<group>"; };
+		A103 /* EditorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorState.swift; sourceTree = "<group>"; };
+		A104 /* EditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorWindow.swift; sourceTree = "<group>"; };
+		A105 /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
+		A106 /* MaterialInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaterialInspector.swift; sourceTree = "<group>"; };
+		A107 /* OutlinerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlinerView.swift; sourceTree = "<group>"; };
+		A108 /* Projection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Projection.swift; sourceTree = "<group>"; };
+		A109 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
+		A110 /* ViewportDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportDrawing.swift; sourceTree = "<group>"; };
+		A111 /* ViewportNSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportNSView.swift; sourceTree = "<group>"; };
+		A112 /* Wireframe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wireframe.swift; sourceTree = "<group>"; };
+		A120 /* Shapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shapes.swift; sourceTree = "<group>"; };
+		A121 /* SDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDF.swift; sourceTree = "<group>"; };
+		A122 /* Mesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mesh.swift; sourceTree = "<group>"; };
+		A123 /* Voxel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Voxel.swift; sourceTree = "<group>"; };
+		A124 /* FastRandom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastRandom.swift; sourceTree = "<group>"; };
+		A125 /* TriangleMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriangleMesh.swift; sourceTree = "<group>"; };
+		A126 /* GLTFMaterial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFMaterial.swift; sourceTree = "<group>"; };
+		A127 /* GLTFLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFLoader.swift; sourceTree = "<group>"; };
+		A128 /* ModelScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelScene.swift; sourceTree = "<group>"; };
+		A130 /* GLTFDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFDocument.swift; sourceTree = "<group>"; };
+		A131 /* GLTFSceneBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFSceneBuilder.swift; sourceTree = "<group>"; };
+		A132 /* GLTFEditorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFEditorState.swift; sourceTree = "<group>"; };
+		A133 /* GLTFViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFViewport.swift; sourceTree = "<group>"; };
+		A134 /* GLTFEditorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFEditorViews.swift; sourceTree = "<group>"; };
+		A135 /* GLTFPrimitives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFPrimitives.swift; sourceTree = "<group>"; };
+		A144 /* GLTFTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFTimelineView.swift; sourceTree = "<group>"; };
+		A143 /* GLTFAnimationEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GLTFAnimationEditing.swift; sourceTree = "<group>"; };
+		A136 /* SceneBaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneBaker.swift; sourceTree = "<group>"; };
+		A137 /* Denoiser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Denoiser.swift; sourceTree = "<group>"; };
+		A138 /* MetalShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalShaders.swift; sourceTree = "<group>"; };
+		A139 /* MetalPathTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalPathTracer.swift; sourceTree = "<group>"; };
+		A140 /* SceneKitRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneKitRenderer.swift; sourceTree = "<group>"; };
+		A147 /* SpaceBattleSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceBattleSpec.swift; sourceTree = "<group>"; };
+		A146 /* SpaceBattle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceBattle.swift; sourceTree = "<group>"; };
+		A145 /* CameraWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraWork.swift; sourceTree = "<group>"; };
+		A142 /* SceneExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneExporter.swift; sourceTree = "<group>"; };
+		A141 /* AnimClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimClip.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G000 /* RayTracer */ = {
+			isa = PBXGroup;
+			children = (
+				G001 /* RayTracer */,
+				G099 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G099 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A000 /* RayTracer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G001 /* RayTracer */ = {
+			isa = PBXGroup;
+			children = (
+				A001 /* RayTracerApp.swift */,
+				G002 /* Core */,
+				G003 /* UI */,
+				G004 /* Models */,
+				G005 /* Editor */,
+				G006 /* GLTFEditor */,
+			);
+			path = RayTracer;
+			sourceTree = "<group>";
+		};
+		G002 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A002 /* Math.swift */,
+				A003 /* Texture.swift */,
+				A004 /* Material.swift */,
+				A005 /* Hittable.swift */,
+				A006 /* Camera.swift */,
+				A007 /* Light.swift */,
+				A008 /* Integrator.swift */,
+				A009 /* SceneLoader.swift */,
+				A010 /* RenderEngine.swift */,
+				A015 /* PathTracer.swift */,
+				A016 /* MP4Exporter.swift */,
+				A120 /* Shapes.swift */,
+				A140 /* SceneKitRenderer.swift */,
+				A147 /* SpaceBattleSpec.swift */,
+				A146 /* SpaceBattle.swift */,
+				A145 /* CameraWork.swift */,
+				A142 /* SceneExporter.swift */,
+				A141 /* AnimClip.swift */,
+				A139 /* MetalPathTracer.swift */,
+				A138 /* MetalShaders.swift */,
+				A137 /* Denoiser.swift */,
+				A136 /* SceneBaker.swift */,
+				A128 /* ModelScene.swift */,
+				A127 /* GLTFLoader.swift */,
+				A126 /* GLTFMaterial.swift */,
+				A125 /* TriangleMesh.swift */,
+				A124 /* FastRandom.swift */,
+				A123 /* Voxel.swift */,
+				A122 /* Mesh.swift */,
+				A121 /* SDF.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		G003 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				A011 /* RenderViewModel.swift */,
+				A012 /* ContentView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		G004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A013 /* SceneModel.swift */,
+				A014 /* SampleScene.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G005 /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				A100 /* AnimEval.swift */,
+				A101 /* AnimationEditing.swift */,
+				A102 /* EditorBindings.swift */,
+				A103 /* EditorState.swift */,
+				A104 /* EditorWindow.swift */,
+				A105 /* InspectorView.swift */,
+				A106 /* MaterialInspector.swift */,
+				A107 /* OutlinerView.swift */,
+				A108 /* Projection.swift */,
+				A109 /* TimelineView.swift */,
+				A110 /* ViewportDrawing.swift */,
+				A111 /* ViewportNSView.swift */,
+				A112 /* Wireframe.swift */,
+			);
+			path = Editor;
+			sourceTree = "<group>";
+		};
+		G006 /* GLTFEditor */ = {
+			isa = PBXGroup;
+			children = (
+				A130 /* GLTFDocument.swift */,
+				A131 /* GLTFSceneBuilder.swift */,
+				A132 /* GLTFEditorState.swift */,
+				A133 /* GLTFViewport.swift */,
+				A134 /* GLTFEditorViews.swift */,
+				A135 /* GLTFPrimitives.swift */,
+				A144 /* GLTFTimelineView.swift */,
+				A143 /* GLTFAnimationEditing.swift */,
+			);
+			path = GLTFEditor;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T000 /* RayTracer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = X001;
+			buildPhases = (
+				C000 /* Sources */,
+				C001 /* Frameworks */,
+				C002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RayTracer;
+			productName = RayTracer;
+			productReference = A000 /* RayTracer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					T000 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = X000;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = G000;
+			productRefGroup = G099 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T000 /* RayTracer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B001 /* RayTracerApp.swift in Sources */,
+				B002 /* Math.swift in Sources */,
+				B003 /* Texture.swift in Sources */,
+				B004 /* Material.swift in Sources */,
+				B005 /* Hittable.swift in Sources */,
+				B006 /* Camera.swift in Sources */,
+				B007 /* Light.swift in Sources */,
+				B008 /* Integrator.swift in Sources */,
+				B009 /* SceneLoader.swift in Sources */,
+				B010 /* RenderEngine.swift in Sources */,
+				B011 /* RenderViewModel.swift in Sources */,
+				B012 /* ContentView.swift in Sources */,
+				B013 /* SceneModel.swift in Sources */,
+				B015 /* PathTracer.swift in Sources */,
+				B016 /* MP4Exporter.swift in Sources */,
+				B120 /* Shapes.swift in Sources */,
+				B140 /* SceneKitRenderer.swift in Sources */,
+				B147 /* SpaceBattleSpec.swift in Sources */,
+				B146 /* SpaceBattle.swift in Sources */,
+				B145 /* CameraWork.swift in Sources */,
+				B142 /* SceneExporter.swift in Sources */,
+				B141 /* AnimClip.swift in Sources */,
+				B139 /* MetalPathTracer.swift in Sources */,
+				B138 /* MetalShaders.swift in Sources */,
+				B137 /* Denoiser.swift in Sources */,
+				B136 /* SceneBaker.swift in Sources */,
+				B130 /* GLTFDocument.swift in Sources */,
+				B131 /* GLTFSceneBuilder.swift in Sources */,
+				B132 /* GLTFEditorState.swift in Sources */,
+				B133 /* GLTFViewport.swift in Sources */,
+				B134 /* GLTFEditorViews.swift in Sources */,
+				B135 /* GLTFPrimitives.swift in Sources */,
+				B144 /* GLTFTimelineView.swift in Sources */,
+				B143 /* GLTFAnimationEditing.swift in Sources */,
+				B128 /* ModelScene.swift in Sources */,
+				B127 /* GLTFLoader.swift in Sources */,
+				B126 /* GLTFMaterial.swift in Sources */,
+				B125 /* TriangleMesh.swift in Sources */,
+				B124 /* FastRandom.swift in Sources */,
+				B123 /* Voxel.swift in Sources */,
+				B122 /* Mesh.swift in Sources */,
+				B121 /* SDF.swift in Sources */,
+				B014 /* SampleScene.swift in Sources */,
+				B100 /* AnimEval.swift in Sources */,
+				B101 /* AnimationEditing.swift in Sources */,
+				B102 /* EditorBindings.swift in Sources */,
+				B103 /* EditorState.swift in Sources */,
+				B104 /* EditorWindow.swift in Sources */,
+				B105 /* InspectorView.swift in Sources */,
+				B106 /* MaterialInspector.swift in Sources */,
+				B107 /* OutlinerView.swift in Sources */,
+				B108 /* Projection.swift in Sources */,
+				B109 /* TimelineView.swift in Sources */,
+				B110 /* ViewportDrawing.swift in Sources */,
+				B111 /* ViewportNSView.swift in Sources */,
+				B112 /* Wireframe.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		X010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ARCHS = "$(ARCHS_STANDARD)";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Debug;
+		};
+		X011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ARCHS = "$(ARCHS_STANDARD)";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		X020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RayTracer/RayTracer.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableDescription = "GPU Ray Tracer";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSMainNibFile = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.raytracer.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
+			};
+			name = Debug;
+		};
+		X021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RayTracer/RayTracer.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableDescription = "GPU Ray Tracer";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSMainNibFile = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.raytracer.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		X000 /* Build configuration list for PBXProject "RayTracer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				X010 /* Debug */,
+				X011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		X001 /* Build configuration list for PBXNativeTarget "RayTracer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				X020 /* Debug */,
+				X021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = P000 /* Project object */;
+}

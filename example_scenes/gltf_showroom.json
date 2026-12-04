@@ -1,0 +1,749 @@
+{
+ "settings": {
+  "width": 960,
+  "height": 540,
+  "samplesPerPixel": 64,
+  "maxDepth": 8,
+  "gamma": 2.2,
+  "toneMapping": "none"
+ },
+ "camera": {
+  "position": [
+   3.4855,
+   2.7563,
+   7.7748
+  ],
+  "target": [
+   0.0,
+   0.7,
+   0.3
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "fov": 40,
+  "aperture": 0.0,
+  "animation": {
+   "keyframes": [
+    {
+     "time": 0.0,
+     "position": [
+      3.4855,
+      2.7563,
+      7.7748
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 0.25,
+     "position": [
+      4.3026,
+      3.0851,
+      7.2317
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 0.5,
+     "position": [
+      5.0137,
+      3.3609,
+      6.6271
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 0.75,
+     "position": [
+      5.609,
+      3.5434,
+      6.0187
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 1.0,
+     "position": [
+      6.0961,
+      3.6072,
+      5.461
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 1.25,
+     "position": [
+      6.4888,
+      3.5434,
+      4.9969
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 1.5,
+     "position": [
+      6.7961,
+      3.3609,
+      4.657
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 1.75,
+     "position": [
+      7.0171,
+      3.0851,
+      4.4619
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 2.0,
+     "position": [
+      7.1426,
+      2.7563,
+      4.4238
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 2.25,
+     "position": [
+      7.1588,
+      2.4243,
+      4.546
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 2.5,
+     "position": [
+      7.0522,
+      2.1405,
+      4.8212
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 2.75,
+     "position": [
+      6.8106,
+      1.95,
+      5.2298
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 3.0,
+     "position": [
+      6.4242,
+      1.883,
+      5.7387
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 3.25,
+     "position": [
+      5.8872,
+      1.95,
+      6.3024
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 3.5,
+     "position": [
+      5.2027,
+      2.1405,
+      6.8656
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 3.75,
+     "position": [
+      4.3895,
+      2.4243,
+      7.3717
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 4.0,
+     "position": [
+      3.4855,
+      2.7563,
+      7.7748
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 4.25,
+     "position": [
+      2.5444,
+      3.0851,
+      8.0516
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 4.5,
+     "position": [
+      1.6241,
+      3.3609,
+      8.2077
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 4.75,
+     "position": [
+      0.7754,
+      3.5434,
+      8.2727
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 5.0,
+     "position": [
+      0.035,
+      3.6072,
+      8.2873
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 5.25,
+     "position": [
+      -0.5729,
+      3.5434,
+      8.2898
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 5.5,
+     "position": [
+      -1.0308,
+      3.3609,
+      8.3067
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 5.75,
+     "position": [
+      -1.3223,
+      3.0851,
+      8.3506
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 6.0,
+     "position": [
+      -1.4322,
+      2.7563,
+      8.4222
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 6.25,
+     "position": [
+      -1.349,
+      2.4243,
+      8.5132
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 6.5,
+     "position": [
+      -1.0696,
+      2.1405,
+      8.6085
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 6.75,
+     "position": [
+      -0.6013,
+      1.95,
+      8.686
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 7.0,
+     "position": [
+      0.0369,
+      1.883,
+      8.7172
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 7.25,
+     "position": [
+      0.8139,
+      1.95,
+      8.6681
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 7.5,
+     "position": [
+      1.6853,
+      2.1405,
+      8.5058
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 7.75,
+     "position": [
+      2.5958,
+      2.4243,
+      8.2082
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "time": 8.0,
+     "position": [
+      3.4855,
+      2.7563,
+      7.7748
+     ],
+     "target": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    }
+   ],
+   "interpolation": "linear"
+  }
+ },
+ "lights": [
+  {
+   "type": "ambient",
+   "color": [
+    0.55,
+    0.65,
+    0.9
+   ],
+   "intensity": 0.3,
+   "castShadows": false
+  },
+  {
+   "type": "directional",
+   "direction": [
+    -0.5,
+    -1.0,
+    -0.6
+   ],
+   "color": [
+    1.0,
+    0.97,
+    0.92
+   ],
+   "intensity": 1.0,
+   "radius": 0.05,
+   "castShadows": true
+  }
+ ],
+ "materials": {
+  "floor": {
+   "type": "phong",
+   "checkerboard": {
+    "colorA": [
+     0.62,
+     0.64,
+     0.68
+    ],
+    "colorB": [
+     0.62,
+     0.64,
+     0.68
+    ],
+    "scale": 1.0,
+    "gridColor": [
+     0.01,
+     0.01,
+     0.01
+    ],
+    "lineWidth": 0.03
+   },
+   "specular": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "shininess": 64,
+   "reflectivity": 0.22
+  },
+  "fallback": {
+   "type": "phong",
+   "albedo": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "specular": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "shininess": 32
+  }
+ },
+ "objects": [
+  {
+   "type": "plane",
+   "name": "床",
+   "material": "floor",
+   "normal": [
+    0,
+    1,
+    0
+   ],
+   "visible": true,
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "type": "mesh",
+   "name": "Ferrari F40",
+   "material": "fallback",
+   "visible": true,
+   "mesh": {
+    "file": "models/ferrari/scene.gltf",
+    "fit": 4.4,
+    "anchor": "bottom",
+    "maxTextureSize": 2048
+   },
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     -30,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "type": "mesh",
+   "name": "双眼鏡",
+   "material": "fallback",
+   "visible": true,
+   "mesh": {
+    "file": "models/binoculars/scene.gltf",
+    "fit": 0.9,
+    "anchor": "bottom",
+    "maxTextureSize": 2048
+   },
+   "transform": {
+    "position": [
+     -2.6,
+     0,
+     2.0
+    ],
+    "rotation": [
+     0,
+     40,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "animation": {
+    "keyframes": [
+     {
+      "time": 0.0,
+      "rotation": [
+       0,
+       40,
+       0
+      ]
+     },
+     {
+      "time": 8.0,
+      "rotation": [
+       0,
+       400,
+       0
+      ]
+     }
+    ],
+    "interpolation": "linear"
+   }
+  },
+  {
+   "type": "mesh",
+   "name": "短剣",
+   "material": "fallback",
+   "visible": true,
+   "mesh": {
+    "file": "models/dagger/scene.gltf",
+    "fit": 1.3,
+    "anchor": "bottom",
+    "maxTextureSize": 2048
+   },
+   "transform": {
+    "position": [
+     2.7,
+     0,
+     1.9
+    ],
+    "rotation": [
+     0,
+     -20,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "animation": {
+    "keyframes": [
+     {
+      "time": 0.0,
+      "rotation": [
+       0,
+       -20,
+       0
+      ]
+     },
+     {
+      "time": 8.0,
+      "rotation": [
+       0,
+       340,
+       0
+      ]
+     }
+    ],
+    "interpolation": "linear"
+   }
+  },
+  {
+   "type": "mesh",
+   "name": "航路標識灯",
+   "material": "fallback",
+   "visible": true,
+   "mesh": {
+    "file": "models/beacon/scene.gltf",
+    "fit": 1.2,
+    "anchor": "bottom",
+    "hideNodes": [
+     "bg"
+    ]
+   },
+   "transform": {
+    "position": [
+     -3.2,
+     0,
+     -1.2
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ ],
+ "animation": {
+  "duration": 8.0,
+  "fps": 24,
+  "startTime": 0,
+  "endTime": 8.0,
+  "outputFormat": "mp4"
+ },
+ "skybox": {
+  "type": "gradient",
+  "topColor": [
+   0.27,
+   0.53,
+   1.0
+  ],
+  "bottomColor": [
+   0.88,
+   0.92,
+   1.0
+  ],
+  "intensity": 1.0,
+  "lightScale": 0.5,
+  "fogDensity": 0.01
+ }
+}
