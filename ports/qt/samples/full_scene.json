@@ -1,0 +1,293 @@
+{
+  "settings": {
+    "width": 800,
+    "height": 600,
+    "samplesPerPixel": 128,
+    "maxDepth": 12,
+    "gamma": 2.2,
+    "toneMapping": "aces"
+  },
+  "camera": {
+    "position": [0, 2, 7],
+    "target": [0, 1, 0],
+    "up": [0, 1, 0],
+    "fov": 50,
+    "aperture": 0.02,
+    "focusDistance": 7.0,
+    "animation": {
+      "keyframes": [
+        { "time": 0.0, "position": [0, 2, 7],  "target": [0, 1, 0] },
+        { "time": 2.0, "position": [5, 3, 5],  "target": [0, 1, 0] },
+        { "time": 4.0, "position": [-5, 3, 5], "target": [0, 1, 0] },
+        { "time": 6.0, "position": [0, 2, 7],  "target": [0, 1, 0] }
+      ],
+      "interpolation": "catmullrom"
+    }
+  },
+  "skybox": {
+    "type": "procedural",
+    "topColor": [0.2, 0.4, 0.8],
+    "bottomColor": [0.8, 0.8, 0.9],
+    "intensity": 0.8
+  },
+  "lights": [
+    {
+      "type": "ambient",
+      "color": [0.1, 0.1, 0.15],
+      "intensity": 1.0,
+      "castShadows": false
+    },
+    {
+      "type": "directional",
+      "direction": [0.4, -1.0, -0.3],
+      "color": [1.0, 0.95, 0.85],
+      "intensity": 2.5,
+      "radius": 0.08,
+      "castShadows": true
+    },
+    {
+      "type": "point",
+      "position": [0, 4, 0],
+      "color": [0.8, 0.9, 1.0],
+      "intensity": 30.0,
+      "radius": 0.3,
+      "castShadows": true,
+      "animation": {
+        "keyframes": [
+          { "time": 0.0, "position": [0, 4, 0],   "intensity": 30 },
+          { "time": 3.0, "position": [3, 4, 3],   "intensity": 40 },
+          { "time": 6.0, "position": [0, 4, 0],   "intensity": 30 }
+        ]
+      }
+    },
+    {
+      "type": "spot",
+      "position": [0, 5, 2],
+      "direction": [0, -1, -0.2],
+      "color": [1.0, 0.85, 0.6],
+      "intensity": 80.0,
+      "spotAngle": 20,
+      "spotFalloff": 10,
+      "castShadows": true
+    },
+    {
+      "type": "area",
+      "position": [-3, 4, 0],
+      "color": [0.4, 0.7, 1.0],
+      "intensity": 15.0,
+      "radius": 1.5,
+      "castShadows": true
+    }
+  ],
+  "materials": {
+    "ground_checker": {
+      "type": "phong",
+      "checkerboard": {
+        "colorA": [0.95, 0.95, 0.95],
+        "colorB": [0.15, 0.15, 0.15],
+        "scale": 4.0
+      },
+      "specular": [0.2, 0.2, 0.2],
+      "shininess": 16,
+      "reflectivity": 0.08
+    },
+    "glass_clear": {
+      "type": "glass",
+      "albedo": [0.95, 0.98, 1.0],
+      "ior": 1.52,
+      "transparency": 1.0
+    },
+    "glass_blue": {
+      "type": "glass",
+      "albedo": [0.7, 0.85, 1.0],
+      "ior": 1.45,
+      "transparency": 0.9
+    },
+    "mirror_perfect": {
+      "type": "metal",
+      "albedo": [0.98, 0.98, 0.98],
+      "fuzz": 0.0,
+      "reflectivity": 1.0
+    },
+    "mirror_brushed": {
+      "type": "metal",
+      "albedo": [0.9, 0.9, 0.9],
+      "fuzz": 0.05,
+      "reflectivity": 0.95
+    },
+    "gold_polished": {
+      "type": "metal",
+      "albedo": [1.0, 0.78, 0.35],
+      "fuzz": 0.03,
+      "reflectivity": 0.95
+    },
+    "copper": {
+      "type": "metal",
+      "albedo": [0.95, 0.64, 0.54],
+      "fuzz": 0.08,
+      "reflectivity": 0.9
+    },
+    "diffuse_white": {
+      "type": "diffuse",
+      "albedo": [0.9, 0.9, 0.9]
+    },
+    "diffuse_red": {
+      "type": "diffuse",
+      "albedo": [0.85, 0.12, 0.1]
+    },
+    "diffuse_green": {
+      "type": "diffuse",
+      "albedo": [0.12, 0.75, 0.15]
+    },
+    "phong_blue": {
+      "type": "phong",
+      "albedo": [0.1, 0.25, 0.85],
+      "specular": [0.7, 0.7, 1.0],
+      "shininess": 128,
+      "reflectivity": 0.15
+    },
+    "pbr_metal_rough": {
+      "type": "pbr",
+      "albedo": [0.6, 0.6, 0.65],
+      "roughness": 0.4,
+      "metallic": 0.9
+    },
+    "emissive_white": {
+      "type": "emissive",
+      "emission": [1.0, 0.98, 0.95],
+      "emissionStrength": 8.0
+    },
+    "emissive_neon": {
+      "type": "emissive",
+      "emission": [0.0, 1.0, 0.5],
+      "emissionStrength": 6.0
+    }
+  },
+  "objects": [
+    {
+      "type": "plane",
+      "name": "Ground",
+      "material": "ground_checker",
+      "transform": { "position": [0, -1, 0] },
+      "normal": [0, 1, 0],
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Glass Center",
+      "material": "glass_clear",
+      "radius": 1.0,
+      "transform": { "position": [0, 0, 0] },
+      "animation": {
+        "keyframes": [
+          { "time": 0.0, "position": [0, 0, 0],   "scale": [1.0, 1.0, 1.0] },
+          { "time": 3.0, "position": [0, 1.2, 0], "scale": [1.1, 1.1, 1.1] },
+          { "time": 6.0, "position": [0, 0, 0],   "scale": [1.0, 1.0, 1.0] }
+        ],
+        "interpolation": "bezier"
+      },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Mirror Left",
+      "material": "mirror_perfect",
+      "radius": 1.0,
+      "transform": { "position": [-2.8, 0, 0] },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Gold Right",
+      "material": "gold_polished",
+      "radius": 1.0,
+      "transform": { "position": [2.8, 0, 0] },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Blue Glass",
+      "material": "glass_blue",
+      "radius": 0.6,
+      "transform": { "position": [-1.4, -0.4, 2.2] },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Copper Small",
+      "material": "copper",
+      "radius": 0.6,
+      "transform": { "position": [1.4, -0.4, 2.2] },
+      "visible": true
+    },
+    {
+      "type": "box",
+      "name": "PBR Box",
+      "material": "pbr_metal_rough",
+      "size": [1.2, 1.2, 1.2],
+      "transform": {
+        "position": [-4, 0, -1.5],
+        "rotation": [0, 30, 0]
+      },
+      "animation": {
+        "keyframes": [
+          { "time": 0.0, "rotation": [0,   0, 0] },
+          { "time": 6.0, "rotation": [0, 360, 0] }
+        ],
+        "interpolation": "linear"
+      },
+      "visible": true
+    },
+    {
+      "type": "cylinder",
+      "name": "Phong Cylinder",
+      "material": "phong_blue",
+      "radius": 0.5,
+      "height": 2.0,
+      "transform": { "position": [4, 0, -1.5] },
+      "visible": true
+    },
+    {
+      "type": "torus",
+      "name": "Metal Torus",
+      "material": "mirror_brushed",
+      "radius": 1.2,
+      "innerRadius": 0.35,
+      "transform": {
+        "position": [0, 0, -3],
+        "rotation": [90, 0, 0]
+      },
+      "animation": {
+        "keyframes": [
+          { "time": 0.0, "rotation": [90,   0, 0] },
+          { "time": 6.0, "rotation": [90, 360, 0] }
+        ],
+        "interpolation": "linear"
+      },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Light Emitter",
+      "material": "emissive_white",
+      "radius": 0.3,
+      "transform": { "position": [0, 4, 0] },
+      "visible": true
+    },
+    {
+      "type": "sphere",
+      "name": "Neon Accent",
+      "material": "emissive_neon",
+      "radius": 0.2,
+      "transform": { "position": [-1, 2, 1] },
+      "visible": true
+    }
+  ],
+  "animation": {
+    "duration": 6.0,
+    "fps": 24,
+    "startTime": 0,
+    "endTime": 6.0,
+    "outputFormat": "png_sequence"
+  }
+}

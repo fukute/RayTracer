@@ -1,0 +1,180 @@
+// =====================================================================
+// rt_internal.h — コアの内部の型 (形・材質・光源)
+// Internal types of the core: shapes, materials, lights.
+// =====================================================================
+#pragma once
+#include <memory>
+#include <string>
+#include <vector>
+#include "rt_core.h"
+#include "rt_json.h"
+#include "rt_math.h"
+
+namespace rt {
+
+void logMessage(const std::string& m);
+
+// ---------------------------------------------------------------- 当たり判定
+struct Material;
+
+struct Hit {
+    double t = 0;
+    Vec3 p, n;
+    double u = 0, v = 0;
+    bool front = true;
+    const Material* mat = nullptr;
+    void setFaceNormal(const Ray& r, const Vec3& outward) {
+        front = r.d.dot(outward) < 0;
+        n = front ? outward : -outward;
+    }
+};
+
+struct AABB {
+    Vec3 lo{kInf, kInf, kInf}, hi{-kInf, -kInf, -kInf};
+    void grow(const Vec3& p) { lo = vmin(lo, p); hi = vmax(hi, p); }
+    void grow(const AABB& b) { lo = vmin(lo, b.lo); hi = vmax(hi, b.hi); }
+    Vec3 center() const { return (lo + hi) * 0.5; }
+    bool valid() const { return lo.x <= hi.x; }
+    bool hit(const Ray& r, const Vec3& invD, double tmin, double tmax) const {
+        for (int a = 0; a < 3; ++a) {
+            double t0 = (lo[a] - r.o[a]) * invD[a], t1 = (hi[a] - r.o[a]) * invD[a];
+            if (t0 > t1) std::swap(t0, t1);
+            tmin = t0 > tmin ? t0 : tmin;
+            tmax = t1 < tmax ? t1 : tmax;
+            if (tmax < tmin) return false;
+        }
+        return true;
+    }
+};
+
+struct Hittable {
+    virtual ~Hittable() = default;
+    virtual bool hit(const Ray& r, double tmin, double tmax, Hit& h) const = 0;
+    virtual bool bounds(AABB& b) const = 0;   // false = 無限 (平面)
+};
+using HittablePtr = std::shared_ptr<Hittable>;
+
+/// 物体の BVH (中央値で 2 つに分ける)
+class BVH : public Hittable {
+public:
+    explicit BVH(std::vector<HittablePtr> objs);
+    bool hit(const Ray& r, double tmin, double tmax, Hit& h) const override;
+    bool bounds(AABB& b) const override { b = box_; return true; }
+private:
+    struct Node { AABB box; int left = -1, right = -1, first = 0, count = 0; };
+    std::vector<Node> nodes_;
+    std::vector<HittablePtr> objs_;
+    AABB box_;
+    int build(std::vector<std::pair<AABB, HittablePtr>>& items, int begin, int end);
+};
+
+/// 三角形メッシュ (OBJ / STL / 円錐 / シェルピンスキー)。三角形ごとの BVH を持つ
+class TriangleMesh : public Hittable {
+public:
+    std::vector<Vec3> pos, nrm;          // nrm が空なら面の法線
+    std::vector<double> uv;              // 2 個ずつ (空でもよい)
+    std::vector<uint32_t> idx;
+    const Material* mat = nullptr;
+    void build();
+    bool hit(const Ray& r, double tmin, double tmax, Hit& h) const override;
+    bool bounds(AABB& b) const override { b = box_; return !idx.empty(); }
+    size_t triangleCount() const { return idx.size() / 3; }
+private:
+    struct Node { AABB box; int left = -1, right = -1, first = 0, count = 0; };
+    std::vector<Node> nodes_;
+    std::vector<uint32_t> order_;       // 三角形の番号 (BVH の順)
+    AABB box_;
+    int buildNode(std::vector<AABB>& tb, std::vector<Vec3>& tc, int begin, int end);
+    bool hitTri(uint32_t t, const Ray& r, double tmin, double& tbest, Hit& h) const;
+};
+
+// 形をつくる関数 (rt_geometry.cpp)
+HittablePtr makeSphere(double r, const Material* m);
+HittablePtr makeBox(const Vec3& lo, const Vec3& hi, const Material* m);
+HittablePtr makePlane(const Vec3& point, const Vec3& normal, const Material* m);
+HittablePtr makeCylinder(double r, double h, const Material* m);
+HittablePtr makeTorus(double R, double r, const Material* m);
+std::shared_ptr<TriangleMesh> makeCone(double r, double h, const Material* m);
+HittablePtr makeSierpinski(double edge, int levels, const Material* m);
+HittablePtr makeCubeFrame(double size, double bar, const Material* m);
+HittablePtr makeHoledCube(double size, double holeR, const Material* m);
+HittablePtr makeGear(double R, double r, int teeth, const Material* m);
+HittablePtr makeSDF(const Json& node, const Vec3& half, double stepScale, const Material* m);
+HittablePtr makeVoxel(const Json& cfg, const std::vector<const Material*>& palette,
+                      const std::vector<std::string>& paletteChars, const Material* fallback);
+HittablePtr makeTransformed(HittablePtr inner, const Mat4& m);
+std::shared_ptr<TriangleMesh> loadMeshFile(const std::string& path, bool smooth, double fit, bool anchorBottom,
+                                           const Material* m, std::string* error);
+
+// ---------------------------------------------------------------- 模様・材質
+struct Texture {
+    virtual ~Texture() = default;
+    virtual Vec3 sample(double u, double v, const Vec3& p) const = 0;
+};
+using TexturePtr = std::shared_ptr<Texture>;
+TexturePtr makeSolid(const Vec3& c);
+TexturePtr makeChecker(const Vec3& a, const Vec3& b, double scale);
+TexturePtr makeGrid(const Vec3& base, const Vec3& line, double spacing, double width);
+TexturePtr makeImageTexture(const std::string& path, const Json& cfg);    // 読めなければ nullptr
+
+struct Material {
+    enum class Kind { Diffuse, Metal, Glass, Emissive, Phong, PBR } kind = Kind::Diffuse;
+    TexturePtr albedo;
+    double fuzz = 0, reflectivity = 1;      // 金属
+    double ior = 1.5;                       // ガラス
+    Vec3 glassColor{1, 1, 1};
+    Vec3 emission{0, 0, 0};                 // 発光 (強さを掛けた後)
+    Vec3 specular{0.5, 0.5, 0.5};           // Phong
+    double shininess = 32, phongReflect = 0;
+    TexturePtr roughness;                   // PBR (x 成分)
+    double metallic = 0;
+
+    Vec3 albedoAt(const Hit& h) const;
+    Vec3 emitted(const Hit& h) const;
+    /// 次の光線の向きと、色の掛け算 (減衰)。吸収されたら false
+    bool scatter(const Ray& in, const Hit& h, Rng& rng, Vec3& attenuation, Ray& out) const;
+};
+
+// ---------------------------------------------------------------- 光源
+struct World;
+struct LightSample { Vec3 color, dir; bool inShadow = false; };
+
+struct Light {
+    enum class Kind { Ambient, Point, Directional, Area, Spot } kind = Kind::Point;
+    Vec3 color{1, 1, 1};
+    double intensity = 1;
+    Vec3 pos, dir{0, -1, 0};                // dir: 平行光源は「光の来る向き」、スポットは照らす向き
+    double radius = 0;
+    double spotAngle = 30, spotFalloff = 10;
+    bool castShadows = true;
+    LightSample illuminate(const Vec3& p, const World& w, Rng& rng) const;
+};
+
+// ---------------------------------------------------------------- 世界
+struct Camera {
+    Vec3 origin, lowerLeft, horizontal, vertical, u, v, w;
+    double lensRadius = 0;
+    void setup(const Vec3& pos, const Vec3& target, const Vec3& up, double fovDeg, double aperture,
+               double focusDist, double aspect);
+    Ray ray(double s, double t, Rng& rng) const;
+};
+
+struct Sky {
+    std::string type;                       // "" = 既定の空
+    Vec3 top{0.5, 0.7, 1.0}, bottom{1, 1, 1};
+    double intensity = 1, lightScale = 1, fogDensity = 0;
+    Vec3 background(const Vec3& dir) const;
+};
+
+struct World {
+    HittablePtr bvh;                         // 大きさのある物
+    std::vector<HittablePtr> unbounded;      // 無限平面
+    std::vector<Light> lights;
+    Sky sky;
+    Camera camera;
+    int maxDepth = 50;
+    bool hit(const Ray& r, double tmin, double tmax, Hit& h) const;
+    bool occluded(const Ray& r, double tmax) const { Hit h; return hit(r, 1e-4, tmax, h); }
+};
+
+}  // namespace rt

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RayTracer
+Comment=Path-tracing ray tracer for JSON scenes
+Comment[ja]=JSON シーンのパストレーシング・レイトレーサー
+Exec=RayTracer %f
+Icon=applications-graphics
+Terminal=false
+Categories=Graphics;3DGraphics;
+MimeType=application/json;
