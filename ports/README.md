@@ -41,9 +41,11 @@ cmake --build build-cli --config Release
 
 Options: `--time T`, `--quality preview|medium|full`, `--spp N`, `--size WxH`, `--threads N`.
 
-## Windows (Visual Studio 2022)
+## Windows (Visual Studio 2022 / 2026)
 
-1. Install **Visual Studio 2022** with "Desktop development with C++"
+The projects use the default toolset of the Visual Studio that opens them (v143 for 2022, v145 for 2026).
+
+1. Install **Visual Studio 2022 or 2026** with "Desktop development with C++"
 2. Install **Qt 6.8 for MSVC 2022 64-bit** with the Qt Online Installer
 3. In Visual Studio: Extensions → Manage Extensions → install **Qt Visual Studio Tools**; then Extensions → Qt VS Tools → Qt Versions → add the Qt folder (e.g. `C:\Qt\6.8.3\msvc2022_64`) and name it **`6.8_msvc2022_64`** (the name used by the project; or change *Qt Installation* in the RayTracerQt project properties)
 4. Open `ports\windows\RayTracer.sln`, choose **Release | x64**, set **RayTracerQt** as the startup project and press F5
@@ -132,8 +134,10 @@ Qt Creator can also open `ports/qt/CMakeLists.txt` directly for all platforms (c
 ### 必要なもの
 - **Qt 6.4 以上**（Qt Quick・Qt Quick Controls を含む。6.8 LTS を推奨）、CMake 3.21 以上、C++17 のコンパイラ
 
-### Windows（Visual Studio 2022）
-1. **Visual Studio 2022** を「C++ によるデスクトップ開発」付きでインストール
+### Windows（Visual Studio 2022 / 2026）
+プロジェクトは、開いた Visual Studio の標準のツールセット（2022 は v143、2026 は v145）でビルドします。
+
+1. **Visual Studio 2022 または 2026** を「C++ によるデスクトップ開発」付きでインストール
 2. Qt Online Installer で **Qt 6.8 の MSVC 2022 64-bit** をインストール
 3. Visual Studio の「拡張機能 → 拡張機能の管理」で **Qt Visual Studio Tools** を入れ、「拡張機能 → Qt VS Tools → Qt Versions」で Qt のフォルダ（例：`C:\Qt\6.8.3\msvc2022_64`）を **`6.8_msvc2022_64`** という名前で登録（別の名前にしたときは RayTracerQt のプロジェクトのプロパティで *Qt Installation* を変更）
 4. `ports\windows\RayTracer.sln` を開き、**Release | x64** を選び、**RayTracerQt** をスタートアッププロジェクトにして F5
