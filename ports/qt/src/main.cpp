@@ -14,6 +14,14 @@
 #include "RenderController.h"
 #include "rt_core.h"
 
+#ifdef _WIN32
+// ノート PC の 2 つの GPU (Intel + NVIDIA / AMD) のうち、性能の高い方を使うよう頼む
+extern "C" {
+__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     QGuiApplication::setOrganizationName(QStringLiteral("fukute"));
@@ -78,6 +86,8 @@ int main(int argc, char* argv[]) {
     for (int i = 1; i < args.size(); ++i) {
         const QString a = args.at(i);
         if (a == QLatin1String("--screenshot") && i + 1 < args.size()) shot = args.at(++i);
+        else if (a == QLatin1String("--gpu")) controller.setRenderer(1);
+        else if (a == QLatin1String("--cpu")) controller.setRenderer(0);
         else if (a == QLatin1String("--sample") && i + 1 < args.size()) sample = args.at(++i);
         else if (a == QLatin1String("--lang") && i + 1 < args.size()) lang.setLanguage(args.at(++i));
         else if (a == QLatin1String("--window") && i + 1 < args.size()) {      // 例: --window 390x844 (スマートフォンの大きさで確認)

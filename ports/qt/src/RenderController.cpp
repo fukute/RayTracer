@@ -2,6 +2,7 @@
 // RenderController.cpp — シーンの読み込み・描画 (別スレッド)・保存・アニメーション書き出し
 // =====================================================================
 #include "RenderController.h"
+#include "GpuTracer.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -17,6 +18,56 @@ RenderController::RenderController(QObject* parent) : QObject(parent) {
     QSettings st;
     denoise_ = st.value(QStringLiteral("render/denoise"), true).toBool();
     adaptive_ = st.value(QStringLiteral("render/adaptive"), true).toBool();
+    renderer_ = st.value(QStringLiteral("render/renderer"), 0).toInt();
+    GpuTracer::instance();      // OpenGL の下書き面は画面のスレッドで作る
+    if (renderer_ == 1 && !checkGpu()) renderer_ = 0;
+}
+
+void RenderController::setRenderer(int r) {
+    r = qBound(0, r, 1);
+    if (r == 1 && !checkGpu()) {
+        appendLog(QStringLiteral("⚠️ ") + tr("GPU は使えません: %1").arg(gpuInfo_));
+        emit message(tr("GPU は使えません: %1").arg(gpuInfo_));
+        r = 0;
+    }
+    if (renderer_ == r) { emit optionsChanged(); return; }
+    renderer_ = r;
+    QSettings().setValue(QStringLiteral("render/renderer"), r);
+    if (r == 1) appendLog(QStringLiteral("🖥 GPU: ") + gpuInfo_);
+    emit optionsChanged();
+}
+
+bool RenderController::checkGpu() {
+    QString info;
+    bool ok = GpuTracer::instance().available(&info);
+    gpuInfo_ = info;
+    emit optionsChanged();
+    return ok;
+}
+
+rt::Image RenderController::renderFrame(const rt::Scene& scene, const rt::RenderRequest& req,
+                                        const std::function<void(double, const rt::Image*)>& progress, QString* note) {
+    if (renderer_ == 1) {
+        rt::GpuScene gs;
+        std::string err;
+        if (rt::bakeGpuScene(scene, req, gs, &err)) {
+            if (note) *note = tr("GPU: 三角形 %1").arg((qulonglong)gs.triangleCount);
+            std::vector<float> sums; int done = 0; QString gerr;
+            rt::RenderRequest quick = req; quick.denoise = false;
+            const int spp = gs.samplesPerPixel;
+            bool ok = GpuTracer::instance().render(gs, spp, &cancel_, [&](int n, const std::vector<float>* partial) {
+                if (progress) {
+                    if (partial) { rt::Image im = rt::resolveGpuImage(gs, quick, *partial, n); progress((double)n / spp, &im); }
+                    else progress((double)n / spp, nullptr);
+                }
+            }, sums, done, &gerr);
+            if (ok) return rt::resolveGpuImage(gs, req, sums, done);
+            const QString msg = tr("GPU で描けなかったので CPU で描きます: %1").arg(gerr);
+            QMetaObject::invokeMethod(this, [this, msg]() { appendLog(QStringLiteral("⚠️ ") + msg); }, Qt::QueuedConnection);
+        }
+    }
+    rt::Renderer r;
+    return r.render(scene, req, progress, &cancel_);
 }
 
 RenderController::~RenderController() {
@@ -193,12 +244,14 @@ void RenderController::render(int quality) {
     appendLog(QStringLiteral("🎨 ") + tr("パストレーシング開始 (t=%1s, %2)").arg(time_, 0, 'f', 2).arg(qname));
     startJob([this, scene, req, qname]() {
         QElapsedTimer timer; timer.start();
-        rt::Renderer r;
         QElapsedTimer throttle; throttle.start();
-        rt::Image img = r.render(*scene, req, [this, &throttle](double p, const rt::Image* partial) {
+        QString note;
+        rt::Image img = renderFrame(*scene, req, [this, &throttle](double p, const rt::Image* partial) {
             QMetaObject::invokeMethod(this, [this, p]() { progress_ = p; emit progressChanged(); }, Qt::QueuedConnection);
             if (partial && throttle.elapsed() > 150) { publish(*partial); throttle.restart(); }
-        }, &cancel_);
+        }, &note);
+        if (!note.isEmpty())
+            QMetaObject::invokeMethod(this, [this, note]() { appendLog(QStringLiteral("🖥 ") + note); }, Qt::QueuedConnection);
         bool cancelled = cancel_.load();
         if (!img.rgb.empty()) publish(img);
         double sec = timer.elapsed() / 1000.0;
@@ -254,14 +307,13 @@ void RenderController::exportAnimation(const QUrl& folder) {
     setStatus(tr("アニメーションを書き出し中…"));
     const rt::RenderRequest base = baseRequest();
     startJob([this, scene, frames, f, dir, base]() {
-        rt::Renderer r;
         for (int i = 0; i < frames && !cancel_; ++i) {
             rt::RenderRequest req = base;
             req.time = i / f;
-            rt::Image img = r.render(*scene, req, [this, i, frames](double p, const rt::Image*) {
+            rt::Image img = renderFrame(*scene, req, [this, i, frames](double p, const rt::Image*) {
                 double total = (i + p) / frames;
                 QMetaObject::invokeMethod(this, [this, total]() { progress_ = total; emit progressChanged(); }, Qt::QueuedConnection);
-            }, &cancel_);
+            }, nullptr);
             if (cancel_) break;
             publish(img);
             std::vector<unsigned char> px = rt::toRGBA8(img, scene->settings());

@@ -10,8 +10,6 @@
 
 namespace rt {
 
-void buildWorld(const Scene& s, double time, World& w, double aspect);
-
 // ---------------------------------------------------------------- 光の計算 (次のイベント推定つき)
 static Vec3 cookTorranceP(const Vec3& n, const Vec3& L, const Vec3& V, const Vec3& albedo, double metallic, double rough) {
     Vec3 H = (L + V).normalized();
@@ -124,11 +122,7 @@ static Vec3 radiance(const World& w, Ray ray, Rng& rng) {
 
 // ---------------------------------------------------------------- ノイズ除去 (macOS 版 Denoiser.swift と同じ考え方)
 // 画素ごとの「手がかり」: 最初に当たった面の法線・地の色・距離。これは 1 本の光線でノイズなく求まる
-struct Features {
-    std::vector<float> normal, albedo, depth;
-};
-
-static void computeFeatures(const World& w, int W, int H, int threads, Features& f) {
+void computeFeatures(const World& w, int W, int H, int threads, Features& f) {
     f.normal.assign((size_t)W * H * 3, 0.f);
     f.albedo.assign((size_t)W * H * 3, 0.f);
     f.depth.assign((size_t)W * H, 1e30f);
@@ -163,7 +157,7 @@ static void computeFeatures(const World& w, int W, int H, int threads, Features&
 
 /// À-Trous ウェーブレット・フィルタ: 間隔を 1,2,4,8,16 と広げながら 5×5 でぼかす。
 /// 色・法線・距離・地の色が大きく違う隣とは混ぜないので、輪郭や模様は残る
-static void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var, const Features& f, int W, int H, int threads) {
+void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var, const Features& f, int W, int H, int threads) {
     const size_t N = (size_t)W * H;
     // 地の色で割って「光の当たり方」だけをぼかす (模様をぼかさない)
     std::vector<float> c(N * 3), tmp(N * 3);
@@ -238,16 +232,21 @@ static void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var,
     for (size_t i = 0; i < N * 3; ++i) rgb[i] = c[i] * std::max(f.albedo[i], 0.02f);
 }
 
-// ---------------------------------------------------------------- 描画 (タイル分割・複数スレッド)
-Image Renderer::render(const Scene& scene, const RenderRequest& req,
-                       const std::function<void(double, const Image*)>& progress, const std::atomic<bool>* cancel) {
+void resolveSize(const Scene& scene, const RenderRequest& req, int& W, int& H, int& spp) {
     const RenderSettings& st = scene.settings();
-    int W = st.width, H = st.height, spp = st.samplesPerPixel;
+    W = st.width; H = st.height; spp = st.samplesPerPixel;
     if (req.quality == Quality::Preview) { W = std::max(1, W / 4); H = std::max(1, H / 4); spp = 4; }
     if (req.quality == Quality::Medium) { W = std::max(1, W / 2); H = std::max(1, H / 2); spp = 16; }
     if (req.width > 0) W = req.width;
     if (req.height > 0) H = req.height;
     if (req.samplesPerPixel > 0) spp = req.samplesPerPixel;
+}
+
+// ---------------------------------------------------------------- 描画 (タイル分割・複数スレッド)
+Image Renderer::render(const Scene& scene, const RenderRequest& req,
+                       const std::function<void(double, const Image*)>& progress, const std::atomic<bool>* cancel) {
+    int W, H, spp;
+    resolveSize(scene, req, W, H, spp);
 
     World world;
     buildWorld(scene, req.time, world, (double)W / H);

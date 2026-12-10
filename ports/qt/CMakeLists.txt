@@ -29,6 +29,7 @@ qt_add_executable(RayTracerQt
     src/main.cpp
     src/RenderController.h src/RenderController.cpp
     src/Localization.h src/Localization.cpp
+    src/GpuTracer.h src/GpuTracer.cpp
     resources.qrc
 )
 

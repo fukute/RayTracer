@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>qml/Main.qml</file>
         <file>i18n/en.json</file>
+        <file>gpu/pathtrace.comp</file>
         <file>samples/full_scene.json</file>
         <file>samples/showcase_scene.json</file>
         <file>samples/advanced_scene.json</file>

@@ -97,6 +97,28 @@ public:
                  const std::atomic<bool>* cancel);
 };
 
+// ---------------------------------------------------------------- GPU 用
+/// GPU に送るためにシーンを「焼いた」もの (すべての形を三角形 + BVH に、材質・光源・空・カメラを数の並びに)。
+/// 並びの形式は ports/qt/gpu/pathtrace.comp の説明を参照。整数は float のビットとして入れてある
+struct GpuScene {
+    int width = 0, height = 0, samplesPerPixel = 0, maxDepth = 8;
+    std::vector<float> triangles;   // 三角形ごとに vec4 × 7
+    std::vector<float> bvh;         // 節ごとに vec4 × 2
+    std::vector<float> materials;   // 材質ごとに vec4 × 10
+    std::vector<float> textures;    // 画像ごとに vec4 × 3 (見出し)
+    std::vector<unsigned> texels;   // 全画像の画素 (RGBA8 を 1 つの uint に)
+    std::vector<float> lights;      // 光源ごとに vec4 × 4
+    std::vector<float> planes;      // 無限平面ごとに vec4 × 2
+    float camera[24] = {};          // origin+lensRadius, lowerLeft, horizontal, vertical, u, v
+    float sky[12] = {};             // type, intensity, lightScale, fogDensity, top.rgb, -, bottom.rgb, -
+    size_t triangleCount = 0, lightCount = 0, planeCount = 0;
+    std::shared_ptr<void> internal; // ノイズ除去の手がかりを作るための「世界」
+};
+/// シーンを GPU 用に焼く (大きさ・サンプル数は request に従う)
+bool bakeGpuScene(const Scene& scene, const RenderRequest& request, GpuScene& out, std::string* error);
+/// GPU の結果 (画素ごとの rgb の和と、明るさの 2 乗の和 = vec4) から画像を作る (ノイズ除去を含む)
+Image resolveGpuImage(const GpuScene& gs, const RenderRequest& request, const std::vector<float>& sums, int samples);
+
 /// トーンマップ・ガンマをかけて 8 bit の RGBA にする
 std::vector<unsigned char> toRGBA8(const Image& img, const RenderSettings& settings);
 

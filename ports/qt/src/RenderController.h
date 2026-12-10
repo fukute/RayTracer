@@ -32,6 +32,8 @@ class RenderController : public QObject {
     Q_PROPERTY(bool isMobile READ isMobile CONSTANT)
     Q_PROPERTY(bool denoise READ denoise WRITE setDenoise NOTIFY optionsChanged)
     Q_PROPERTY(bool adaptive READ adaptive WRITE setAdaptive NOTIFY optionsChanged)
+    Q_PROPERTY(int renderer READ renderer WRITE setRenderer NOTIFY optionsChanged)
+    Q_PROPERTY(QString gpuInfo READ gpuInfo NOTIFY optionsChanged)
 
 public:
     explicit RenderController(QObject* parent = nullptr);
@@ -57,6 +59,12 @@ public:
     void setDenoise(bool on);
     bool adaptive() const { return adaptive_; }
     void setAdaptive(bool on);
+    /// 0 = CPU パストレーシング, 1 = GPU パストレーシング (OpenGL)
+    int renderer() const { return renderer_; }
+    void setRenderer(int r);
+    QString gpuInfo() const { return gpuInfo_; }
+    /// GPU が使えるか調べる (画面の「GPU」を選んだとき)
+    Q_INVOKABLE bool checkGpu();
 
     /// シーンを開く (ファイル / Qt のリソース / Android の content://)
     Q_INVOKABLE void openScene(const QUrl& url);
@@ -95,6 +103,11 @@ private:
     void finishLoad(std::shared_ptr<rt::Scene> scene, const QString& err, const QString& path, const QString& name);
     int jobId_ = 0;
     bool denoise_ = true, adaptive_ = true;
+    int renderer_ = 0;
+    QString gpuInfo_;
+    /// 選んでいるレンダラで 1 枚描く (GPU が使えなければ CPU)。描画スレッドから呼ぶ
+    rt::Image renderFrame(const rt::Scene& scene, const rt::RenderRequest& req,
+                          const std::function<void(double, const rt::Image*)>& progress, QString* note);
     rt::RenderRequest baseRequest() const;
 
     std::shared_ptr<rt::Scene> scene_;

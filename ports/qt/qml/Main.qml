@@ -186,6 +186,20 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             onClicked: rc.rendering ? rc.cancel() : rc.render(2)
                         }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Label { text: qsTr("レンダラ") }
+                            ComboBox {
+                                id: rendererBox
+                                Layout.fillWidth: true
+                                model: [qsTr("CPU パストレーシング"), qsTr("GPU パストレーシング (OpenGL)")]
+                                currentIndex: rc.renderer
+                                enabled: !rc.rendering
+                                onActivated: (i) => { rc.renderer = i; currentIndex = Qt.binding(() => rc.renderer) }
+                                ToolTip.visible: hovered && rc.gpuInfo.length > 0
+                                ToolTip.text: "GPU: " + rc.gpuInfo
+                            }
+                        }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 4

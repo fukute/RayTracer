@@ -155,6 +155,19 @@ TexturePtr makeImageTexture(const std::string& path, const Json& cfg) {
     return t;
 }
 
+bool describeTexture(const Texture* t, TexDesc& d) {
+    if (!t) return false;
+    if (auto s = dynamic_cast<const Solid*>(t)) { d.type = 0; d.a = s->c; return true; }
+    if (auto c = dynamic_cast<const Checker*>(t)) { d.type = 1; d.a = c->a; d.b = c->b; d.scale = c->scale; return true; }
+    if (auto g = dynamic_cast<const Grid*>(t)) { d.type = 2; d.a = g->base; d.b = g->line; d.scale = g->spacing; d.width = g->width; return true; }
+    if (auto im = dynamic_cast<const ImageTex*>(t)) {
+        d.type = 3; d.key = im; d.w = im->w; d.h = im->h; d.rgb = &im->px;
+        d.su = im->su; d.sv = im->sv; d.ou = im->ou; d.ov = im->ov; d.wrap = im->wrap;
+        return true;
+    }
+    return false;
+}
+
 // ---------------------------------------------------------------- 材質 (Swift の Material.swift と同じ規則)
 void Material::gltfAt(const Hit& h, Vec3& base, double& alpha, double& metal, double& rough) const {
     const GltfMat& g = *gltf;

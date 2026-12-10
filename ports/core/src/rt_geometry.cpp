@@ -14,6 +14,95 @@
 
 namespace rt {
 
+// ================================================================ 三角形への分割 (GPU 用) の道具
+/// 経度・緯度の格子で曲面を三角形にする。f(u, v, p, n) が点と法線を返す
+template <class F>
+static void gridSurface(TriSink& s, const Mat4& M, const Mat4& Mi, int nu, int nv, const Material* m, F f,
+                        double u0 = 0, double u1 = 1, double v0 = 0, double v1 = 1) {
+    std::vector<Vec3> P((size_t)(nu + 1) * (nv + 1)), N(P.size());
+    for (int j = 0; j <= nv; ++j)
+        for (int i = 0; i <= nu; ++i) f(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * j / nv, P[(size_t)j * (nu + 1) + i], N[(size_t)j * (nu + 1) + i]);
+    for (int j = 0; j < nv; ++j)
+        for (int i = 0; i < nu; ++i) {
+            size_t a = (size_t)j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
+            double ua = u0 + (u1 - u0) * i / nu, ub = u0 + (u1 - u0) * (i + 1) / nu;
+            double va = v0 + (v1 - v0) * j / nv, vb = v0 + (v1 - v0) * (j + 1) / nv;
+            for (int t = 0; t < 2; ++t) {
+                size_t id[3]; double uv[6];
+                if (t == 0) { id[0] = a; id[1] = b; id[2] = d; double u[6] = {ua, va, ub, va, ub, vb}; std::copy(u, u + 6, uv); }
+                else { id[0] = a; id[1] = d; id[2] = c; double u[6] = {ua, va, ub, vb, ua, vb}; std::copy(u, u + 6, uv); }
+                Vec3 p[3] = {P[id[0]], P[id[1]], P[id[2]]}, n[3] = {N[id[0]], N[id[1]], N[id[2]]};
+                Vec3 g = (p[1] - p[0]).cross(p[2] - p[0]);
+                if (g.length2() < 1e-30) continue;
+                if (g.dot(n[0] + n[1] + n[2]) < 0) { std::swap(p[1], p[2]); std::swap(n[1], n[2]); std::swap(uv[2], uv[4]); std::swap(uv[3], uv[5]); }
+                s.add(M, Mi, p, n, uv, m);
+            }
+        }
+}
+
+/// 中と外の判定だけで形を三角形にする (マーチング・テトラヘドラ法)。
+/// inside(p) で格子点を分け、refine(a, b, p, n) で辺の上の境目の点と法線を求める
+template <class In, class Ref, class UV>
+static void implicitSurface(TriSink& s, const Mat4& M, const Mat4& Mi, const AABB& box, int res, const Material* m,
+                            In inside, Ref refine, UV uvOf) {
+    Vec3 ext = box.hi - box.lo;
+    double cell = ext.maxComp() / res;
+    int nx = std::max(2, (int)std::ceil(ext.x / cell)) + 1, ny = std::max(2, (int)std::ceil(ext.y / cell)) + 1, nz = std::max(2, (int)std::ceil(ext.z / cell)) + 1;
+    Vec3 o = box.lo - Vec3(cell, cell, cell) * 0.5;
+    nx += 1; ny += 1; nz += 1;
+    std::vector<char> in((size_t)nx * ny * nz);
+    auto P = [&](int x, int y, int z) { return o + Vec3(x, y, z) * cell; };
+    for (int z = 0; z < nz; ++z) for (int y = 0; y < ny; ++y) for (int x = 0; x < nx; ++x)
+        in[((size_t)z * ny + y) * nx + x] = inside(P(x, y, z)) ? 1 : 0;
+    static const int C[8][3] = {{0,0,0},{1,0,0},{1,1,0},{0,1,0},{0,0,1},{1,0,1},{1,1,1},{0,1,1}};
+    static const int T[6][4] = {{0,5,1,6},{0,1,2,6},{0,2,3,6},{0,3,7,6},{0,7,4,6},{0,4,5,6}};
+    auto edge = [&](const Vec3& a, bool ia, const Vec3& b, Vec3& p, Vec3& n) {
+        if (ia) refine(a, b, p, n); else { refine(b, a, p, n); }
+    };
+    for (int z = 0; z + 1 < nz; ++z) for (int y = 0; y + 1 < ny; ++y) for (int x = 0; x + 1 < nx; ++x) {
+        Vec3 cp[8]; bool ci[8]; int cnt = 0;
+        for (int k = 0; k < 8; ++k) {
+            cp[k] = P(x + C[k][0], y + C[k][1], z + C[k][2]);
+            ci[k] = in[((size_t)(z + C[k][2]) * ny + (y + C[k][1])) * nx + (x + C[k][0])] != 0;
+            cnt += ci[k];
+        }
+        if (cnt == 0 || cnt == 8) continue;
+        for (auto& t : T) {
+            int ins[4], outs[4], ni = 0, no = 0;
+            for (int k = 0; k < 4; ++k) (ci[t[k]] ? ins[ni++] : outs[no++]) = t[k];
+            auto emit = [&](Vec3 p[3], Vec3 n[3]) {
+                Vec3 g = (p[1] - p[0]).cross(p[2] - p[0]);
+                if (g.length2() < 1e-30) return;
+                if (g.dot(n[0] + n[1] + n[2]) < 0) { std::swap(p[1], p[2]); std::swap(n[1], n[2]); }
+                double uv[6];
+                for (int k = 0; k < 3; ++k) uvOf(p[k], uv[2 * k], uv[2 * k + 1]);
+                s.add(M, Mi, p, n, uv, m);
+            };
+            if (ni == 1 || ni == 3) {
+                int a = ni == 1 ? ins[0] : outs[0];
+                const int* others = ni == 1 ? outs : ins;
+                Vec3 p[3], n[3];
+                for (int k = 0; k < 3; ++k) edge(cp[a], ci[a], cp[others[k]], p[k], n[k]);
+                emit(p, n);
+            } else if (ni == 2) {
+                Vec3 p[4], n[4];
+                edge(cp[ins[0]], true, cp[outs[0]], p[0], n[0]);
+                edge(cp[ins[0]], true, cp[outs[1]], p[1], n[1]);
+                edge(cp[ins[1]], true, cp[outs[1]], p[2], n[2]);
+                edge(cp[ins[1]], true, cp[outs[0]], p[3], n[3]);
+                Vec3 a[3] = {p[0], p[1], p[2]}, an[3] = {n[0], n[1], n[2]};
+                Vec3 b[3] = {p[0], p[2], p[3]}, bn[3] = {n[0], n[2], n[3]};
+                emit(a, an); emit(b, bn);
+            }
+        }
+    }
+}
+
+static void sphereUV(const Vec3& p, double& u, double& v) {
+    u = 0.5 + std::atan2(p.z, p.x) / (2 * kPi);
+    v = 0.5 - std::asin(std::max(-1.0, std::min(1.0, p.y / std::max(p.length(), 1e-9)))) / kPi;
+}
+
 // ================================================================ BVH (物体)
 BVH::BVH(std::vector<HittablePtr> objs) {
     std::vector<std::pair<AABB, HittablePtr>> items;
@@ -87,6 +176,15 @@ public:
         return true;
     }
     bool bounds(AABB& b) const override { b.lo = Vec3(-r_, -r_, -r_); b.hi = Vec3(r_, r_, r_); return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        // hit() と同じ UV: u = (atan2(-z, x) + π) / 2π, v = acos(-y) / π
+        gridSurface(s, M, Mi, 64, 32, m_, [this](double u, double v, Vec3& p, Vec3& n) {
+            double th = u * 2 * kPi - kPi, ph = v * kPi;
+            double y = -std::cos(ph), rr = std::sin(ph);
+            n = Vec3(std::cos(th) * rr, y, -std::sin(th) * rr);
+            p = n * r_;
+        });
+    }
 private:
     double r_; const Material* m_;
 };
@@ -121,6 +219,29 @@ public:
         return any;
     }
     bool bounds(AABB& b) const override { b.lo = lo_; b.hi = hi_; return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        static const int K[3] = {2, 1, 0}, A[3] = {0, 0, 1}, B[3] = {1, 2, 2};
+        for (int f = 0; f < 3; ++f) {
+            int k = K[f], a = A[f], b = B[f];
+            for (int sd = 0; sd < 2; ++sd) {
+                double kk = sd == 0 ? hi_[k] : lo_[k];
+                Vec3 n; n[k] = sd == 0 ? 1 : -1;
+                Vec3 q[4]; double uv[8] = {0, 0, 1, 0, 1, 1, 0, 1};
+                for (int c = 0; c < 4; ++c) {
+                    q[c][k] = kk;
+                    q[c][a] = uv[2 * c] > 0.5 ? hi_[a] : lo_[a];
+                    q[c][b] = uv[2 * c + 1] > 0.5 ? hi_[b] : lo_[b];
+                }
+                int tri[2][3] = {{0, 1, 2}, {0, 2, 3}};
+                for (auto& t : tri) {
+                    Vec3 p[3] = {q[t[0]], q[t[1]], q[t[2]]}, nn[3] = {n, n, n};
+                    double u2[6] = {uv[2 * t[0]], uv[2 * t[0] + 1], uv[2 * t[1]], uv[2 * t[1] + 1], uv[2 * t[2]], uv[2 * t[2] + 1]};
+                    if ((p[1] - p[0]).cross(p[2] - p[0]).dot(n) < 0) { std::swap(p[1], p[2]); std::swap(u2[2], u2[4]); std::swap(u2[3], u2[5]); }
+                    s.add(M, Mi, p, nn, u2, m_);
+                }
+            }
+        }
+    }
 private:
     Vec3 lo_, hi_; const Material* m_;
 };
@@ -190,6 +311,26 @@ public:
         return any;
     }
     bool bounds(AABB& b) const override { b.lo = Vec3(-r_, y0_, -r_); b.hi = Vec3(r_, y0_ + h_, r_); return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        gridSurface(s, M, Mi, 64, 1, m_, [this](double u, double v, Vec3& p, Vec3& n) {
+            double a = u * 2 * kPi - kPi;
+            n = Vec3(std::cos(a), 0, std::sin(a));
+            p = Vec3(n.x * r_, y0_ + v * h_, n.z * r_);
+        });
+        for (int sd = 0; sd < 2; ++sd) {     // ふた
+            double y = sd == 0 ? y0_ : y0_ + h_;
+            Vec3 n(0, sd == 0 ? -1 : 1, 0);
+            for (int i = 0; i < 64; ++i) {
+                double a0 = 2 * kPi * i / 64, a1 = 2 * kPi * (i + 1) / 64;
+                Vec3 p[3] = {Vec3(0, y, 0), Vec3(std::cos(a0) * r_, y, std::sin(a0) * r_), Vec3(std::cos(a1) * r_, y, std::sin(a1) * r_)};
+                Vec3 nn[3] = {n, n, n};
+                double uv[6];
+                for (int k = 0; k < 3; ++k) { uv[2 * k] = (p[k].x / r_ + 1) * 0.5; uv[2 * k + 1] = (p[k].z / r_ + 1) * 0.5; }
+                if ((p[1] - p[0]).cross(p[2] - p[0]).dot(n) < 0) { std::swap(p[1], p[2]); std::swap(uv[2], uv[4]); std::swap(uv[3], uv[5]); }
+                s.add(M, Mi, p, nn, uv, m_);
+            }
+        }
+    }
 private:
     double r_, y0_, h_; const Material* m_;
 };
@@ -241,6 +382,14 @@ public:
         return false;
     }
     bool bounds(AABB& b) const override { double e = R_ + r_; b.lo = Vec3(-e, -r_, -e); b.hi = Vec3(e, r_, e); return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        gridSurface(s, M, Mi, 96, 32, m_, [this](double u, double v, Vec3& p, Vec3& n) {
+            double a = u * 2 * kPi - kPi, b = v * 2 * kPi - kPi;
+            Vec3 c(std::cos(a) * R_, 0, std::sin(a) * R_);
+            n = Vec3(std::cos(a) * std::cos(b), std::sin(b), std::sin(a) * std::cos(b));
+            p = c + n * r_;
+        });
+    }
 private:
     double R_, r_; const Material* m_;
 };
@@ -267,6 +416,7 @@ public:
             b.grow(m_.point(Vec3(i & 1 ? l.hi.x : l.lo.x, i & 2 ? l.hi.y : l.lo.y, i & 4 ? l.hi.z : l.lo.z)));
         return true;
     }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override { in_->tessellate(s, M * m_, inv_ * Mi); }
 private:
     HittablePtr in_; Mat4 m_, inv_;
 };
@@ -376,6 +526,20 @@ bool TriangleMesh::hit(const Ray& r, double tmin, double tmax, Hit& h) const {
         }
     }
     return any;
+}
+
+void TriangleMesh::tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const {
+    for (size_t t = 0; t + 2 < idx.size(); t += 3) {
+        Vec3 p[3], n[3]; double u[6] = {0, 0, 1, 0, 0, 1};
+        for (int k = 0; k < 3; ++k) {
+            uint32_t i = idx[t + k];
+            p[k] = pos[i];
+            if (!uv.empty()) { u[2 * k] = uv[2 * i]; u[2 * k + 1] = uv[2 * i + 1]; }
+        }
+        Vec3 g = (p[1] - p[0]).cross(p[2] - p[0]);
+        for (int k = 0; k < 3; ++k) n[k] = nrm.empty() ? g : nrm[idx[t + k]];
+        s.add(M, Mi, p, n, u, mat);
+    }
 }
 
 /// 頂点法線を面の向きの平均で作る
@@ -521,6 +685,15 @@ public:
         return false;
     }
     bool bounds(AABB& b) const override { double e = half_ + 1e-4; b.lo = Vec3(-e, -e, -e); b.hi = Vec3(e, e, e); return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        AABB b; bounds(b);
+        implicitSurface(s, M, Mi, b, 56, m_, [this](const Vec3& p) { return inside(p); },
+            [this](const Vec3& a, const Vec3& o, Vec3& p, Vec3& n) {     // 中の点 a から外の点 o へ光線を飛ばして境目を探す
+                Ray r{a, o - a}; Hit h;
+                if (hit(r, 0, 1.0 + 1e-9, h)) { p = h.p; n = h.front ? h.n : -h.n; n = -n; if (n.dot(o - a) < 0) n = -n; }
+                else { p = (a + o) * 0.5; n = (o - a).normalized(); }
+            }, sphereUV);
+    }
 private:
     double half_, bigR_, holeR_; const Material* m_; std::vector<Vec3> holes_;
 };
@@ -684,6 +857,19 @@ public:
         return false;
     }
     bool bounds(AABB& b) const override { b.lo = -half_; b.hi = half_; return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        AABB b; bounds(b);
+        implicitSurface(s, M, Mi, b, 96, m_, [this](const Vec3& p) { return f_(p) < 0; },
+            [this](const Vec3& a, const Vec3& o, Vec3& p, Vec3& n) {     // 二分法で f = 0 の点を詰める
+                Vec3 lo = a, hi = o;
+                for (int i = 0; i < 24; ++i) { Vec3 m = (lo + hi) * 0.5; if (f_(m) < 0) lo = m; else hi = m; }
+                p = (lo + hi) * 0.5;
+                const double e = 5e-4;
+                n = Vec3(f_(p + Vec3(e, 0, 0)) - f_(p - Vec3(e, 0, 0)), f_(p + Vec3(0, e, 0)) - f_(p - Vec3(0, e, 0)),
+                         f_(p + Vec3(0, 0, e)) - f_(p - Vec3(0, 0, e)));
+                n = n.length2() > 1e-24 ? n.normalized() : (o - a).normalized();
+            }, sphereUV);
+    }
 private:
     SDF f_; Vec3 half_; double step_; const Material* m_;
 };
@@ -755,6 +941,35 @@ public:
         return false;
     }
     bool bounds(AABB& b) const override { b.lo = origin; b.hi = origin + Vec3(nx, ny, nz) * cell; return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override {
+        auto filled = [&](int x, int y, int z) {
+            return x >= 0 && y >= 0 && z >= 0 && x < nx && y < ny && z < nz && cells[index(x, y, z)] >= 0;
+        };
+        for (int y = 0; y < ny; ++y) for (int z = 0; z < nz; ++z) for (int x = 0; x < nx; ++x) {
+            int m = cells[index(x, y, z)];
+            if (m < 0) continue;
+            Vec3 lo = origin + Vec3(x, y, z) * cell, hi = lo + Vec3(cell, cell, cell);
+            for (int ax = 0; ax < 3; ++ax) for (int sd = -1; sd <= 1; sd += 2) {
+                int d[3] = {0, 0, 0}; d[ax] = sd;
+                if (filled(x + d[0], y + d[1], z + d[2])) continue;      // 隣が埋まっている面は見えない
+                int a1 = (ax + 1) % 3, a2 = (ax + 2) % 3;
+                Vec3 n; n[ax] = sd;
+                Vec3 q[4]; double uv[8] = {0, 0, 1, 0, 1, 1, 0, 1};
+                for (int c = 0; c < 4; ++c) {
+                    q[c][ax] = sd > 0 ? hi[ax] : lo[ax];
+                    q[c][a1] = uv[2 * c] > 0.5 ? hi[a1] : lo[a1];
+                    q[c][a2] = uv[2 * c + 1] > 0.5 ? hi[a2] : lo[a2];
+                }
+                int tri[2][3] = {{0, 1, 2}, {0, 2, 3}};
+                for (auto& t : tri) {
+                    Vec3 p[3] = {q[t[0]], q[t[1]], q[t[2]]}, nn[3] = {n, n, n};
+                    double u2[6] = {uv[2 * t[0]], uv[2 * t[0] + 1], uv[2 * t[1]], uv[2 * t[1] + 1], uv[2 * t[2]], uv[2 * t[2] + 1]};
+                    if ((p[1] - p[0]).cross(p[2] - p[0]).dot(n) < 0) { std::swap(p[1], p[2]); std::swap(u2[2], u2[4]); std::swap(u2[3], u2[5]); }
+                    s.add(M, Mi, p, nn, u2, mats[(size_t)m]);
+                }
+            }
+        }
+    }
 };
 
 HittablePtr makeVoxel(const Json& cfg, const std::vector<const Material*>& palette,

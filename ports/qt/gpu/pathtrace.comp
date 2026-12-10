@@ -1,0 +1,615 @@
+// =====================================================================
+// pathtrace.comp — GPU パストレーサ (OpenGL 4.3 コンピュートシェーダ)
+// GPU path tracer (OpenGL 4.3 compute shader). Same light transport as the CPU tracer
+// (ports/core/src/rt_render.cpp, rt_shading.cpp): next event estimation, Russian roulette,
+// fog, all material kinds including glTF PBR with textures, normal maps and alpha.
+//
+// データの並び (ports/core/src/rt_gpu.cpp が作る):
+//   tris     三角形ごとに vec4 × 7: p0+mat, p1+番号, p2, n0+u0, n1+u1, n2+u2, (v0, v1, v2, -)
+//   nodes    BVH の節ごとに vec4 × 2: lo + (葉: 先頭 / 内側: 右の子), hi + (葉: 数 / 内側: -1)
+//   mats     材質ごとに vec4 × 10   texHdr 画像ごとに vec4 × 3   texels RGBA8
+//   lights   光源ごとに vec4 × 4    planes 平面ごとに vec4 × 2
+// 整数は float のビットとして入っている (floatBitsToInt)
+// =====================================================================
+// (#version と精度の行は C++ 側で先頭に付ける: デスクトップ "430 core" / モバイル "310 es")
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(std430, binding = 0) readonly buffer Tris { vec4 tris[]; };
+layout(std430, binding = 1) readonly buffer Nodes { vec4 nodes[]; };
+layout(std430, binding = 2) readonly buffer Mats { vec4 mats[]; };
+layout(std430, binding = 3) readonly buffer TexHdr { vec4 texHdr[]; };
+layout(std430, binding = 4) readonly buffer Texels { uint texels[]; };
+layout(std430, binding = 5) readonly buffer Lights { vec4 lights[]; };
+layout(std430, binding = 6) readonly buffer Planes { vec4 planes[]; };
+layout(std430, binding = 7) buffer Accum { vec4 accum[]; };
+
+uniform ivec2 uSize;          // 画像の大きさ
+uniform int uRow0;            // このディスパッチの最初の行 (長い処理で GPU が止まらないよう分ける)
+uniform int uFrame;           // 何回目のサンプルか (乱数の種)
+uniform int uMaxDepth;
+uniform int uNumLights;
+uniform int uNumPlanes;
+uniform int uHasTris;
+uniform vec4 uCam[6];         // origin+lensRadius, lowerLeft, horizontal, vertical, u, v
+uniform vec4 uSky[3];         // type, intensity, lightScale, fog / top / bottom
+
+const float PI = 3.14159265358979;
+const float INF = 1e30;
+
+// ---------------------------------------------------------------- 乱数 (PCG)
+uint rngState;
+uint pcg(uint v) {
+    uint state = v * 747796405u + 2891336453u;
+    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return (word >> 22u) ^ word;
+}
+float rnd() { rngState = pcg(rngState); return float(rngState >> 8) * (1.0 / 16777216.0); }
+vec3 inUnitSphere() {
+    for (int i = 0; i < 16; ++i) {
+        vec3 p = vec3(rnd(), rnd(), rnd()) * 2.0 - 1.0;
+        if (dot(p, p) < 1.0) return p;
+    }
+    return vec3(0.0);
+}
+vec3 unitVector() {
+    float z = rnd() * 2.0 - 1.0, a = rnd() * 2.0 * PI, r = sqrt(max(0.0, 1.0 - z * z));
+    return vec3(r * cos(a), r * sin(a), z);
+}
+vec2 inUnitDisk() {
+    for (int i = 0; i < 16; ++i) {
+        vec2 p = vec2(rnd(), rnd()) * 2.0 - 1.0;
+        if (dot(p, p) < 1.0) return p;
+    }
+    return vec2(0.0);
+}
+
+// ---------------------------------------------------------------- 画像
+float srgbToLinear(float c) { return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4); }
+float wrapCoord(float x, int mode) {
+    if (mode == 1) return clamp(x, 0.0, 1.0);
+    if (mode == 2) { float t = x - 2.0 * floor(x / 2.0); return t > 1.0 ? 2.0 - t : t; }
+    return x - floor(x);
+}
+vec4 texel(int off, int w, int h, int ix, int iy, int ws, int wt) {
+    if (ws == 1) ix = clamp(ix, 0, w - 1); else ix = ((ix % w) + w) % w;
+    if (wt == 1) iy = clamp(iy, 0, h - 1); else iy = ((iy % h) + h) % h;
+    return unpackUnorm4x8(texels[off + iy * w + ix]);
+}
+vec4 sampleTex(int id, vec2 uv0) {
+    vec4 h0 = texHdr[id * 3], h1 = texHdr[id * 3 + 1], h2 = texHdr[id * 3 + 2];
+    int off = floatBitsToInt(h0.x), w = floatBitsToInt(h0.y), h = floatBitsToInt(h0.z), fl = floatBitsToInt(h0.w);
+    int ws = fl & 3, wt = (fl >> 2) & 3;
+    bool nearest = (fl & 16) != 0, flipV = (fl & 32) != 0;
+    float u = h1.x * uv0.x + h1.y * uv0.y + h1.z, v = h2.x * uv0.x + h2.y * uv0.y + h2.z;
+    u = wrapCoord(u, ws); v = wrapCoord(v, wt);
+    if (flipV) {      // JSON の画像 (下が v=0)。CPU 版と同じく最近傍
+        int ix = clamp(int(u * float(w)), 0, w - 1), iy = clamp(int((1.0 - v) * float(h)), 0, h - 1);
+        return texel(off, w, h, ix, iy, ws, wt);
+    }
+    float x = u * float(w) - 0.5, y = v * float(h) - 0.5;
+    if (nearest) return texel(off, w, h, int(floor(x + 0.5)), int(floor(y + 0.5)), ws, wt);
+    int x0 = int(floor(x)), y0 = int(floor(y));
+    float fx = x - float(x0), fy = y - float(y0);
+    vec4 a = texel(off, w, h, x0, y0, ws, wt), b = texel(off, w, h, x0 + 1, y0, ws, wt);
+    vec4 c = texel(off, w, h, x0, y0 + 1, ws, wt), d = texel(off, w, h, x0 + 1, y0 + 1, ws, wt);
+    return mix(mix(a, b, fx), mix(c, d, fx), fy);
+}
+
+// ---------------------------------------------------------------- 材質
+// kind: 0 Diffuse, 1 Metal, 2 Glass, 3 Emissive, 4 Phong, 5 PBR, 6 GLTF
+struct HitInfo { float t; vec3 p; vec3 n; bool front; vec2 uv; int mat; };
+
+vec4 M(int m, int k) { return mats[m * 10 + k]; }
+int kindOf(int m) { return int(M(m, 0).x + 0.5); }
+
+vec3 albedoAt(int m, HitInfo h) {
+    vec4 m0 = M(m, 0), m1 = M(m, 1), m2 = M(m, 2), m3 = M(m, 3);
+    int kind = int(m0.x + 0.5), tt = int(m0.y + 0.5), tex = floatBitsToInt(m0.z);
+    if (kind == 2) return m1.xyz;           // ガラスの色
+    if (kind == 3) return vec3(0.0);
+    if (kind == 6) {                        // glTF の地の色 (透ける分は除く)
+        vec3 base = m1.xyz;
+        if (tex >= 0) { vec4 c = sampleTex(tex, h.uv); base *= vec3(srgbToLinear(c.r), srgbToLinear(c.g), srgbToLinear(c.b)); }
+        vec4 m5 = M(m, 5); vec4 m7 = M(m, 7); vec4 m8 = M(m, 8);
+        float metal = m5.y;
+        int mr = floatBitsToInt(m8.x);
+        if (mr >= 0) metal *= sampleTex(mr, h.uv).b;
+        return base * (1.0 - m7.x * (1.0 - clamp(metal, 0.0, 1.0)));
+    }
+    if (tt == 1) {                          // 市松
+        float s = m2.w / PI;
+        int n = int(floor(h.p.x * s)) + int(floor(h.p.y * s)) + int(floor(h.p.z * s));
+        return (n & 1) == 0 ? m1.xyz : m2.xyz;
+    }
+    if (tt == 2) {                          // 格子線
+        float sp = m2.w, w = m3.w;
+        float dx = abs(h.p.x - round(h.p.x / sp) * sp), dz = abs(h.p.z - round(h.p.z / sp) * sp);
+        if (!(dx < w / 2.0 || dz < w / 2.0)) return m1.xyz;
+        float r = length(h.p.xz);
+        float f = 1.0 - min(1.0, max(0.0, (r - 12.0) / 40.0));
+        return m1.xyz + (m2.xyz - m1.xyz) * f;
+    }
+    if (tt == 3 && tex >= 0) return sampleTex(tex, h.uv).rgb;
+    return m1.xyz;
+}
+
+void gltfAt(int m, HitInfo h, out vec3 base, out float alpha, out float metal, out float rough) {
+    vec4 m0 = M(m, 0), m1 = M(m, 1), m5 = M(m, 5), m8 = M(m, 8), m9 = M(m, 9);
+    base = m1.xyz; alpha = m9.x; metal = m5.y; rough = m5.z;
+    int bt = floatBitsToInt(m0.z);
+    if (bt >= 0) { vec4 c = sampleTex(bt, h.uv); base *= vec3(srgbToLinear(c.r), srgbToLinear(c.g), srgbToLinear(c.b)); alpha *= c.a; }
+    int mr = floatBitsToInt(m8.x);
+    if (mr >= 0) { vec4 c = sampleTex(mr, h.uv); rough *= c.g; metal *= c.b; }
+    rough = clamp(rough, 0.03, 1.0);
+    metal = clamp(metal, 0.0, 1.0);
+}
+
+vec3 emitted(int m, HitInfo h) {
+    int kind = kindOf(m);
+    vec3 e = M(m, 3).xyz;
+    if (kind != 6) return e;
+    int flags = int(M(m, 7).w + 0.5);
+    if ((flags & 1) != 0) return albedoAt(m, h);
+    int et = floatBitsToInt(M(m, 8).w);
+    if (et >= 0 && dot(e, e) > 0.0) { vec4 c = sampleTex(et, h.uv); e *= vec3(srgbToLinear(c.r), srgbToLinear(c.g), srgbToLinear(c.b)); }
+    return e;
+}
+
+// 切り抜き (MASK)・半透明 (BLEND) で素通りするか
+bool passThrough(int m, vec2 uv, uint seed) {
+    vec4 m6 = M(m, 6);
+    int mode = int(m6.z + 0.5);
+    if (mode == 0) return false;
+    float a = M(m, 9).x;
+    int bt = floatBitsToInt(M(m, 0).z);
+    if (bt >= 0) a *= sampleTex(bt, uv).a;
+    if (mode == 1) return a < m6.w;
+    if (a >= 0.999) return false;
+    return float(pcg(seed) >> 8) * (1.0 / 16777216.0) >= a;
+}
+
+// ---------------------------------------------------------------- 当たり判定
+bool rayBox(vec3 o, vec3 inv, vec3 lo, vec3 hi, float tmin, float tmax) {
+    vec3 t0 = (lo - o) * inv, t1 = (hi - o) * inv;
+    vec3 a = min(t0, t1), b = max(t0, t1);
+    float n = max(max(a.x, a.y), max(a.z, tmin)), f = min(min(b.x, b.y), min(b.z, tmax));
+    return n <= f;
+}
+
+// 三角形: 当たれば t と重心座標 (u, v)
+bool hitTri(int i, vec3 o, vec3 d, float tmin, float tmax, out float tt, out float bu, out float bv) {
+    vec3 a = tris[i * 7].xyz, b = tris[i * 7 + 1].xyz, c = tris[i * 7 + 2].xyz;
+    vec3 e1 = b - a, e2 = c - a, p = cross(d, e2);
+    float det = dot(e1, p);
+    tt = 0.0; bu = 0.0; bv = 0.0;
+    if (abs(det) < 1e-12) return false;
+    float inv = 1.0 / det;
+    vec3 s = o - a;
+    bu = dot(s, p) * inv;
+    if (bu < 0.0 || bu > 1.0) return false;
+    vec3 q = cross(s, e1);
+    bv = dot(d, q) * inv;
+    if (bv < 0.0 || bu + bv > 1.0) return false;
+    tt = dot(e2, q) * inv;
+    return tt > tmin && tt < tmax;
+}
+
+vec2 triUV(int i, float u, float v) {
+    vec2 uv0 = vec2(tris[i * 7 + 3].w, tris[i * 7 + 6].x);
+    vec2 uv1 = vec2(tris[i * 7 + 4].w, tris[i * 7 + 6].y);
+    vec2 uv2 = vec2(tris[i * 7 + 5].w, tris[i * 7 + 6].z);
+    return uv0 * (1.0 - u - v) + uv1 * u + uv2 * v;
+}
+
+uint alphaSeed(int tri, vec3 o, vec3 d) {
+    return pcg(uint(tri) * 2654435761u ^ floatBitsToUint(o.x + o.y * 3.1 + o.z * 7.7) ^ pcg(floatBitsToUint(d.x) ^ pcg(floatBitsToUint(d.y) ^ floatBitsToUint(d.z))));
+}
+
+// 一番近い面 (anyHit = true なら影の判定: どれか 1 つで止める)
+bool trace(vec3 o, vec3 d, float tmin, float tmax, bool anyHit, out HitInfo h) {
+    h.t = tmax; h.mat = -1; h.p = vec3(0.0); h.n = vec3(0.0, 1.0, 0.0); h.front = true; h.uv = vec2(0.0);
+    int bestTri = -1; float bu = 0.0, bv = 0.0;
+    if (uHasTris != 0) {
+        vec3 inv = 1.0 / d;
+        int stack[64];
+        int sp = 0;
+        stack[sp++] = 0;
+        while (sp > 0) {
+            int ni = stack[--sp];
+            vec4 a = nodes[ni * 2], b = nodes[ni * 2 + 1];
+            if (!rayBox(o, inv, a.xyz, b.xyz, tmin, h.t)) continue;
+            int cnt = floatBitsToInt(b.w);
+            if (cnt >= 0) {
+                int first = floatBitsToInt(a.w);
+                for (int k = 0; k < cnt; ++k) {
+                    int ti = first + k;
+                    float t, u, v;
+                    if (!hitTri(ti, o, d, tmin, h.t, t, u, v)) continue;
+                    int m = floatBitsToInt(tris[ti * 7].w);
+                    if (int(M(m, 6).z + 0.5) != 0 && passThrough(m, triUV(ti, u, v), alphaSeed(ti, o, d))) continue;
+                    h.t = t; bestTri = ti; bu = u; bv = v;
+                    if (anyHit) return true;
+                }
+            } else if (sp < 62) {
+                stack[sp++] = floatBitsToInt(a.w);   // 右の子
+                stack[sp++] = ni + 1;                // 左の子 (先に調べる)
+            }
+        }
+    }
+    int bestPlane = -1;
+    for (int i = 0; i < uNumPlanes; ++i) {
+        vec3 pp = planes[i * 2].xyz, pn = planes[i * 2 + 1].xyz;
+        float den = dot(pn, d);
+        if (abs(den) <= 1e-6) continue;
+        float t = dot(pp - o, pn) / den;
+        if (t > tmin && t < h.t) { h.t = t; bestPlane = i; bestTri = -1; if (anyHit) return true; }
+    }
+    if (bestPlane >= 0) {
+        h.p = o + d * h.t;
+        vec3 n = planes[bestPlane * 2 + 1].xyz;
+        h.front = dot(d, n) < 0.0;
+        h.n = h.front ? n : -n;
+        h.uv = vec2(h.p.x - floor(h.p.x), h.p.z - floor(h.p.z));
+        h.mat = floatBitsToInt(planes[bestPlane * 2].w);
+        return true;
+    }
+    if (bestTri < 0) return false;
+    int ti = bestTri;
+    vec3 a = tris[ti * 7].xyz, b = tris[ti * 7 + 1].xyz, c = tris[ti * 7 + 2].xyz;
+    vec3 e1 = b - a, e2 = c - a;
+    vec3 gn = normalize(cross(e1, e2));
+    float w0 = 1.0 - bu - bv;
+    vec3 n = tris[ti * 7 + 3].xyz * w0 + tris[ti * 7 + 4].xyz * bu + tris[ti * 7 + 5].xyz * bv;
+    n = dot(n, n) > 1e-20 ? normalize(n) : gn;
+    h.p = o + d * h.t;
+    h.uv = triUV(ti, bu, bv);
+    h.mat = floatBitsToInt(tris[ti * 7].w);
+    h.front = dot(d, n) < 0.0;
+    int nt = floatBitsToInt(M(h.mat, 8).y);
+    if (kindOf(h.mat) == 6 && nt >= 0) {        // 法線マップ
+        vec2 uv0 = vec2(tris[ti * 7 + 3].w, tris[ti * 7 + 6].x);
+        vec2 uv1 = vec2(tris[ti * 7 + 4].w, tris[ti * 7 + 6].y);
+        vec2 uv2 = vec2(tris[ti * 7 + 5].w, tris[ti * 7 + 6].z);
+        float du1 = uv1.x - uv0.x, dv1 = uv1.y - uv0.y, du2 = uv2.x - uv0.x, dv2 = uv2.y - uv0.y;
+        float det2 = du1 * dv2 - du2 * dv1;
+        if (abs(det2) > 1e-12) {
+            float ri = 1.0 / det2;
+            vec3 dpdu = (e1 * dv2 - e2 * dv1) * ri, dpdv = (e2 * du1 - e1 * du2) * ri;
+            vec4 tc = sampleTex(nt, h.uv);
+            float sc = M(h.mat, 8).z;
+            vec3 T = dpdu - n * dot(n, dpdu);
+            if (dot(T, T) > 1e-20) {
+                T = normalize(T);
+                vec3 B = cross(n, T);
+                if (dot(B, -dpdv) < 0.0) B = -B;
+                vec3 r = T * ((tc.r * 2.0 - 1.0) * sc) + B * ((tc.g * 2.0 - 1.0) * sc) + n * max(tc.b * 2.0 - 1.0, 0.0);
+                if (dot(r, r) > 1e-20) n = normalize(r);
+            }
+        }
+    }
+    h.n = h.front ? n : -n;
+    return true;
+}
+
+bool occluded(vec3 o, vec3 d, float tmax) { HitInfo h; return trace(o, d, 1e-4, tmax, true, h); }
+
+// ---------------------------------------------------------------- 空
+vec3 background(vec3 dIn) {
+    vec3 d = normalize(dIn);
+    float t = 0.5 * (d.y + 1.0);
+    int type = int(uSky[0].x + 0.5);
+    float inten = uSky[0].y;
+    if (type == 1) return uSky[1].xyz * inten;
+    if (type == 2) return (uSky[2].xyz * (1.0 - t) + uSky[1].xyz * t) * inten;
+    if (type == 3) {
+        vec3 sunDir = normalize(vec3(0.5, 0.9, 0.2));
+        float sd = max(0.0, dot(d, sunDir));
+        vec3 sun = vec3(1.0, 0.95, 0.85) * (pow(sd, 256.0) * 20.0);
+        vec3 glow = vec3(1.0, 0.8, 0.5) * (pow(sd, 8.0) * 0.5);
+        vec3 sky = d.y >= 0.0 ? vec3(0.6, 0.8, 1.0) * (1.0 - d.y) + vec3(0.15, 0.35, 0.75) * d.y
+                              : vec3(0.6, 0.8, 1.0) * (1.0 + d.y) + vec3(0.8, 0.75, 0.7) * (-d.y);
+        return (sky + sun + glow) * inten;
+    }
+    return vec3(1.0) * (1.0 - t) + vec3(0.5, 0.7, 1.0) * t;
+}
+
+// ---------------------------------------------------------------- 光源 (Light::illuminate と同じ)
+// kind: 0 Ambient, 1 Point, 2 Directional, 3 Area, 4 Spot
+bool illuminate(int li, vec3 p, out vec3 color, out vec3 dir) {
+    vec4 l0 = lights[li * 4], l1 = lights[li * 4 + 1], l2 = lights[li * 4 + 2], l3 = lights[li * 4 + 3];
+    int kind = int(l0.x + 0.5);
+    float inten = l0.y, radius = l0.z;
+    bool shadows = l0.w > 0.5;
+    vec3 col = l1.xyz, pos = l2.xyz, ldir = l3.xyz;
+    color = vec3(0.0); dir = vec3(0.0, 1.0, 0.0);
+    if (kind == 1) {
+        if (shadows) {
+            int ns = radius > 0.0 ? 4 : 1, blocked = 0;
+            for (int i = 0; i < ns; ++i) {
+                vec3 lp = pos + (radius > 0.0 ? inUnitSphere() * radius : vec3(0.0));
+                vec3 sd = normalize(lp - p);
+                if (occluded(p + sd * 1e-4, sd, length(lp - p) - 1e-4)) ++blocked;
+            }
+            if (blocked == ns) return false;
+        }
+        vec3 d = pos - p; float dist = length(d);
+        dir = d / dist;
+        color = col * (inten / (dist * dist + 1e-6));
+        return true;
+    }
+    if (kind == 2) {
+        vec3 L = normalize(ldir);
+        dir = L;
+        if (shadows) {
+            int ns = radius > 0.0 ? 8 : 1, blocked = 0;
+            for (int i = 0; i < ns; ++i) {
+                vec3 ld = normalize(L + (radius > 0.0 ? inUnitSphere() * radius : vec3(0.0)));
+                if (occluded(p + ld * 1e-4, ld, 1e10)) ++blocked;
+            }
+            if (blocked == ns) return false;
+            color = col * inten * (1.0 - float(blocked) / float(ns));
+            return true;
+        }
+        color = col * inten;
+        return true;
+    }
+    if (kind == 3) {
+        vec3 total = vec3(0.0); int blocked = 0;
+        for (int i = 0; i < 4; ++i) {
+            vec3 lp = pos + vec3((rnd() * 2.0 - 1.0) * radius, 0.0, (rnd() * 2.0 - 1.0) * radius);
+            vec3 d = lp - p; float dist = length(d); vec3 dn = d / dist;
+            if (shadows && occluded(p + dn * 1e-4, dn, dist - 1e-4)) { ++blocked; continue; }
+            float nDotL = max(0.0, dot(vec3(0.0, -1.0, 0.0), -dn));
+            total += col * (inten / (dist * dist + 1e-6) * nDotL);
+        }
+        if (blocked == 4) return false;
+        color = total / 4.0; dir = normalize(pos - p);
+        return true;
+    }
+    if (kind == 4) {
+        vec3 d = pos - p; float dist = length(d); vec3 L = d / dist;
+        dir = L;
+        float cosA = dot(-L, normalize(ldir));
+        float cosHalf = cos(l1.w * PI / 180.0), cosFall = cos((l1.w + l2.w) * PI / 180.0);
+        if (cosA <= cosFall) return false;
+        float f = min((cosA - cosFall) / (cosHalf - cosFall), 1.0);
+        color = col * (inten * f / (dist * dist + 1e-6));
+        if (shadows && occluded(p + L * 1e-4, L, dist - 1e-4)) return false;
+        return true;
+    }
+    return false;
+}
+
+vec3 cookTorranceP(vec3 n, vec3 L, vec3 V, vec3 albedo, float metallic, float rough) {
+    vec3 H = normalize(L + V);
+    float nV = max(0.001, dot(n, V)), nL = max(0.001, dot(n, L));
+    float nH = max(0.0, dot(n, H)), vH = max(0.0, dot(V, H));
+    float a = rough * rough, a2 = a * a;
+    float den = nH * nH * (a2 - 1.0) + 1.0;
+    float D = a2 / (PI * den * den + 1e-7);
+    float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+    float G = (nV / (nV * (1.0 - k) + k)) * (nL / (nL * (1.0 - k) + k));
+    vec3 f0 = vec3(0.04) * (1.0 - metallic) + albedo * metallic;
+    vec3 F = f0 + (vec3(1.0) - f0) * pow(1.0 - vH, 5.0);
+    vec3 spec = F * min(D * G / (4.0 * nV * nL + 1e-7), 50.0);
+    vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+    return kD * albedo + spec * PI;
+}
+
+// 古い PBR 材質の粗さ (単色または画像の赤)
+float roughOld(int m, HitInfo h) {
+    int rt = floatBitsToInt(M(m, 5).w);
+    return rt >= 0 ? sampleTex(rt, h.uv).r : M(m, 5).z;
+}
+
+// 古い PBR 材質 (rt_render.cpp の cookTorrance と同じ)
+vec3 cookTorranceOld(int m, HitInfo h, vec3 L, vec3 V) {
+    vec3 n = h.n;
+    vec3 H = normalize(L + V);
+    float nV = max(0.001, dot(n, V)), nL = max(0.001, dot(n, L));
+    float nH = max(0.0, dot(n, H)), vH = max(0.0, dot(V, H));
+    float rough = roughOld(m, h);
+    float r2 = rough * rough;
+    float den = nH * nH * (r2 - 1.0) + 1.0;
+    float D = r2 / (PI * den * den + 1e-7);
+    float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+    float G = (nV / (nV * (1.0 - k) + k)) * (nL / (nL * (1.0 - k) + k));
+    vec3 albedo = albedoAt(m, h);
+    float metallic = M(m, 5).y;
+    vec3 f0 = metallic > 0.5 ? albedo : vec3(0.04);
+    vec3 F = f0 + (vec3(1.0) - f0) * pow(1.0 - vH, 5.0);
+    vec3 spec = F * (D * G / (4.0 * nV * nL + 1e-7));
+    vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+    return kD * albedo / PI + spec;
+}
+
+vec3 directLight(HitInfo h, int m, vec3 V) {
+    vec3 res = vec3(0.0);
+    int kind = kindOf(m);
+    for (int li = 0; li < uNumLights; ++li) {
+        vec3 scol, sdir;
+        int lk = int(lights[li * 4].x + 0.5);
+        if (lk == 0) {
+            scol = lights[li * 4 + 1].xyz * lights[li * 4].y; sdir = h.n;
+            res += scol * albedoAt(m, h);
+        } else if (!illuminate(li, h.p, scol, sdir)) {
+            continue;
+        }
+        float nL = max(0.0, dot(h.n, sdir));
+        if (nL <= 0.0) continue;
+        if (kind == 4) {
+            vec3 diff = albedoAt(m, h) * nL;
+            float sp = pow(max(0.0, dot(reflect(-sdir, h.n), V)), M(m, 4).w);
+            res += (diff + M(m, 4).xyz * sp) * scol;
+        } else if (kind == 5) {
+            res += cookTorranceOld(m, h, sdir, V) * scol * nL;
+        } else if (kind == 6) {
+            int flags = int(M(m, 7).w + 0.5);
+            if ((flags & 1) != 0) continue;
+            vec3 base; float a, metal, rough;
+            gltfAt(m, h, base, a, metal, rough);
+            float trans = M(m, 7).x * (1.0 - metal);
+            if (trans > 0.0) base *= (1.0 - trans);
+            res += cookTorranceP(h.n, sdir, V, base, metal, rough) * scol * nL;
+        } else if (kind == 1) {
+            res += albedoAt(m, h) * scol * (nL * 0.3 * M(m, 0).w);
+        } else {
+            res += albedoAt(m, h) * scol * nL;
+        }
+    }
+    return res;
+}
+
+bool refractDir(vec3 uv, vec3 n, float eta, out vec3 outDir) {
+    float cosT = min(dot(-uv, n), 1.0);
+    vec3 perp = (uv + n * cosT) * eta;
+    float k = 1.0 - dot(perp, perp);
+    outDir = vec3(0.0);
+    if (k < 0.0) return false;
+    outDir = perp - n * sqrt(k);
+    return true;
+}
+
+// 次の光線と、色の掛け算 (Material::scatter と同じ)
+bool scatter(int m, vec3 dirIn, HitInfo h, out vec3 att, out vec3 nd) {
+    vec3 dir = normalize(dirIn);
+    int kind = kindOf(m);
+    att = vec3(0.0); nd = h.n;
+    if (kind == 0) {
+        vec3 s = h.n + unitVector();
+        if (dot(s, s) < 1e-16) s = h.n;
+        att = albedoAt(m, h); nd = normalize(s);
+        return true;
+    }
+    if (kind == 1) {
+        vec3 r = reflect(dir, h.n);
+        vec3 d = normalize(r + inUnitSphere() * M(m, 0).w);
+        if (dot(d, h.n) <= 0.0) return false;
+        att = albedoAt(m, h) * M(m, 1).w; nd = d;
+        return true;
+    }
+    if (kind == 2) {
+        float ior = M(m, 6).x;
+        float ratio = h.front ? 1.0 / ior : ior;
+        float cosT = min(dot(-dir, h.n), 1.0), sinT = sqrt(max(0.0, 1.0 - cosT * cosT));
+        float r0 = (1.0 - ratio) / (1.0 + ratio); r0 *= r0;
+        float refl = r0 + (1.0 - r0) * pow(1.0 - cosT, 5.0);
+        vec3 d;
+        if (ratio * sinT > 1.0 || rnd() < refl || !refractDir(dir, h.n, ratio, d)) d = reflect(dir, h.n);
+        att = M(m, 1).xyz; nd = normalize(d);
+        return true;
+    }
+    if (kind == 3) return false;
+    if (kind == 4) {
+        float pr = M(m, 5).x;
+        if (pr > 0.0) {
+            float cosT = clamp(-dot(dir, h.n), 0.0, 1.0);
+            float fres = pr + (1.0 - pr) * pow(1.0 - cosT, 5.0);
+            if (rnd() < fres) { att = vec3(1.0); nd = reflect(dir, h.n); return true; }
+        }
+        att = albedoAt(m, h); nd = normalize(h.n + inUnitSphere());
+        return true;
+    }
+    if (kind == 5) {
+        vec3 col = albedoAt(m, h);
+        float rough = roughOld(m, h);
+        if (M(m, 5).y > 0.5) {
+            vec3 d = reflect(dir, h.n) + inUnitSphere() * rough;
+            if (dot(d, h.n) <= 0.0) return false;
+            att = col; nd = normalize(d);
+            return true;
+        }
+        att = col; nd = normalize(h.n + unitVector());
+        return true;
+    }
+    // glTF
+    vec4 m7 = M(m, 7);
+    int flags = int(m7.w + 0.5);
+    if ((flags & 1) != 0) return false;
+    vec3 base; float alpha, metal, rough;
+    gltfAt(m, h, base, alpha, metal, rough);
+    float cosT = clamp(-dot(dir, h.n), 0.0, 1.0);
+    float fres = pow(1.0 - cosT, 5.0);
+    if (m7.y > 0.0 && rnd() < m7.y * (0.04 + 0.96 * fres)) {
+        vec3 d = reflect(dir, h.n) + inUnitSphere() * (m7.z * m7.z);
+        if (dot(d, h.n) <= 0.0) d = reflect(dir, h.n);
+        att = vec3(1.0); nd = normalize(d);
+        return true;
+    }
+    float trans = m7.x;
+    int tt = floatBitsToInt(M(m, 9).y);
+    if (tt >= 0) trans *= sampleTex(tt, h.uv).r;
+    trans *= (1.0 - metal);
+    if (trans > 0.0 && rnd() < trans) {
+        float ior = M(m, 6).x;
+        float ratio = h.front ? 1.0 / ior : ior;
+        float sinT = sqrt(max(0.0, 1.0 - cosT * cosT));
+        float r0 = (1.0 - ratio) / (1.0 + ratio); r0 *= r0;
+        float refl = r0 + (1.0 - r0) * fres;
+        vec3 d;
+        if (ratio * sinT > 1.0 || rnd() < refl || !refractDir(dir, h.n, ratio, d)) d = reflect(dir, h.n);
+        d = d + inUnitSphere() * (rough * rough * 0.5);
+        att = (flags & 2) != 0 ? vec3(1.0) * (1.0 - alpha) + base * alpha : base;
+        nd = normalize(d);
+        return true;
+    }
+    float F = 0.04 + 0.96 * fres;
+    float ps = metal + (1.0 - metal) * F;
+    if (rnd() < ps) {
+        vec3 d = reflect(dir, h.n) + inUnitSphere() * (rough * rough);
+        if (dot(d, h.n) <= 0.0) return false;
+        att = (base * metal + vec3(1.0) * ((1.0 - metal) * F)) / ps;
+        nd = normalize(d);
+        return true;
+    }
+    att = base; nd = normalize(h.n + unitVector());
+    return true;
+}
+
+// ---------------------------------------------------------------- 光の計算 (radiance と同じ)
+vec3 radiance(vec3 o, vec3 d) {
+    vec3 L = vec3(0.0), thr = vec3(1.0);
+    for (int depth = 0; depth < uMaxDepth; ++depth) {
+        HitInfo h;
+        if (!trace(o, d, 1e-4, INF, false, h)) {
+            float s = depth > 0 ? uSky[0].z : 1.0;
+            return L + thr * (background(d) * s);
+        }
+        float fogD = uSky[0].w;
+        float fog = fogD > 0.0 ? 1.0 - exp(-fogD * h.t) : 0.0;
+        vec3 fogColor = fog > 0.0 ? background(d) : vec3(0.0);
+        int m = h.mat;
+        vec3 Le = emitted(m, h);
+        vec3 att, nd;
+        if (!scatter(m, d, h, att, nd)) return L + thr * (Le * (1.0 - fog) + fogColor * fog);
+        vec3 local = Le + directLight(h, m, -d);
+        L += thr * (local * (1.0 - fog) + fogColor * fog);
+        thr = thr * att * (1.0 - fog);
+        if (depth >= 3) {
+            float p = min(max(att.x, max(att.y, att.z)), 0.95);
+            if (rnd() > p) return L;
+            thr /= p;
+        }
+        o = h.p; d = nd;
+    }
+    return L;
+}
+
+void main() {
+    ivec2 g = ivec2(gl_GlobalInvocationID.xy);
+    int x = g.x, y = g.y + uRow0;
+    if (x >= uSize.x || y >= uSize.y) return;
+    rngState = pcg(uint(x) * 1973u + uint(y) * 9277u + uint(uFrame) * 26699u) | 1u;
+    float u = (float(x) + rnd()) / float(uSize.x), v = (float(y) + rnd()) / float(uSize.y);
+    vec3 origin = uCam[0].xyz, lowerLeft = uCam[1].xyz, hor = uCam[2].xyz, ver = uCam[3].xyz;
+    vec3 off = vec3(0.0);
+    if (uCam[0].w > 0.0) { vec2 rd = inUnitDisk() * uCam[0].w; off = uCam[4].xyz * rd.x + uCam[5].xyz * rd.y; }
+    vec3 dir = normalize(lowerLeft + hor * u + ver * (1.0 - v) - origin - off);
+    vec3 c = radiance(origin + off, dir);
+    if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
+    float mc = max(c.x, max(c.y, c.z));
+    if (mc > 20.0) c *= 20.0 / mc;
+    float l = (c.x + c.y + c.z) / 3.0;
+    int idx = y * uSize.x + x;
+    accum[idx] += vec4(c, l * l);
+}

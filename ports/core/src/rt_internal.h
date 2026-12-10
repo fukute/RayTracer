@@ -48,10 +48,30 @@ struct AABB {
     }
 };
 
+/// 三角形の受け皿 (GPU に送るため、すべての形を三角形にする)。頂点は三角形ごとに 3 つ
+struct TriSink {
+    std::vector<float> pos, nrm, uv;          // 3, 3, 2 個ずつ (頂点ごと)
+    std::vector<const Material*> mat;         // 三角形ごと
+    void add(const Mat4& M, const Mat4& Minv, const Vec3 p[3], const Vec3 n[3], const double uv2[6], const Material* m) {
+        for (int k = 0; k < 3; ++k) {
+            Vec3 q = M.point(p[k]);
+            Vec3 nn = Minv.normalByInverse(n[k]);
+            nn = nn.length2() > 1e-24 ? nn.normalized() : Vec3(0, 1, 0);
+            pos.push_back((float)q.x); pos.push_back((float)q.y); pos.push_back((float)q.z);
+            nrm.push_back((float)nn.x); nrm.push_back((float)nn.y); nrm.push_back((float)nn.z);
+            uv.push_back((float)uv2[2 * k]); uv.push_back((float)uv2[2 * k + 1]);
+        }
+        mat.push_back(m);
+    }
+    size_t triangles() const { return mat.size(); }
+};
+
 struct Hittable {
     virtual ~Hittable() = default;
     virtual bool hit(const Ray& r, double tmin, double tmax, Hit& h) const = 0;
     virtual bool bounds(AABB& b) const = 0;   // false = 無限 (平面)
+    /// 三角形に分ける (M = 置き方の行列, Minv = その逆行列)。平面は GPU 側で別に扱うので何もしない
+    virtual void tessellate(TriSink&, const Mat4&, const Mat4&) const {}
 };
 using HittablePtr = std::shared_ptr<Hittable>;
 
@@ -61,6 +81,7 @@ public:
     explicit BVH(std::vector<HittablePtr> objs);
     bool hit(const Ray& r, double tmin, double tmax, Hit& h) const override;
     bool bounds(AABB& b) const override { b = box_; return true; }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override { for (auto& o : objs_) o->tessellate(s, M, Mi); }
 private:
     struct Node { AABB box; int left = -1, right = -1, first = 0, count = 0; };
     std::vector<Node> nodes_;
@@ -79,6 +100,7 @@ public:
     void build();
     bool hit(const Ray& r, double tmin, double tmax, Hit& h) const override;
     bool bounds(AABB& b) const override { b = box_; return !idx.empty(); }
+    void tessellate(TriSink& s, const Mat4& M, const Mat4& Mi) const override;
     size_t triangleCount() const { return idx.size() / 3; }
 private:
     struct Node { AABB box; int left = -1, right = -1, first = 0, count = 0; };
@@ -154,6 +176,19 @@ TexturePtr makeChecker(const Vec3& a, const Vec3& b, double scale);
 TexturePtr makeGrid(const Vec3& base, const Vec3& line, double spacing, double width);
 TexturePtr makeImageTexture(const std::string& path, const Json& cfg);    // 読めなければ nullptr
 
+/// 模様の中身 (GPU に送るため)
+struct TexDesc {
+    int type = 0;                            // 0 単色, 1 市松, 2 格子線, 3 画像
+    Vec3 a, b;                               // 単色・市松の 2 色 / 格子の地と線
+    double scale = 1, width = 0;             // 市松の細かさ / 格子の間隔と線の太さ
+    const void* key = nullptr;               // 画像 (同じ画像を 1 回だけ送る)
+    int w = 0, h = 0;
+    const std::vector<float>* rgb = nullptr; // 画像の画素 (sRGB のまま 0〜1, 3 個ずつ)
+    double su = 1, sv = 1, ou = 0, ov = 0;
+    int wrap = 0;
+};
+bool describeTexture(const Texture* t, TexDesc& d);
+
 struct Material {
     enum class Kind { Diffuse, Metal, Glass, Emissive, Phong, PBR, GLTF } kind = Kind::Diffuse;
     std::shared_ptr<const GltfMat> gltf;    // Kind::GLTF のとき
@@ -222,5 +257,14 @@ struct World {
     bool hit(const Ray& r, double tmin, double tmax, Hit& h) const;
     bool occluded(const Ray& r, double tmax) const { Hit h; return hit(r, 1e-4, tmax, h); }
 };
+
+// ノイズ除去 (rt_render.cpp)
+struct Features {
+    std::vector<float> normal, albedo, depth;
+};
+void computeFeatures(const World& w, int W, int H, int threads, Features& f);
+void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var, const Features& f, int W, int H, int threads);
+void buildWorld(const Scene& s, double time, World& w, double aspect);
+void resolveSize(const Scene& scene, const RenderRequest& req, int& W, int& H, int& spp);
 
 }  // namespace rt
