@@ -82,7 +82,7 @@ The folder [`ports/`](ports/README.md) contains a portable **C++17 core** (no de
 | 5 | **iPad / iPhone (Qt 6)** | 🔧 v0.1: touch-friendly UI and Xcode project generation; not yet tested on devices |
 | 6 | **Android (Qt 6)** | 🔧 v0.1: CMake + Qt for Android setup; not yet tested on devices |
 
-The Qt edition v0.1 opens JSON scenes, renders them (preview / medium / full), saves PNG and exports PNG sequences. glTF, GPU rendering, denoising, MP4 and the editors are not ported yet.
+The Qt edition opens JSON scenes and glTF / GLB models and renders them on the CPU or the GPU (OpenGL), with denoising, adaptive sampling, PNG output and PNG sequences. MP4, camera work and the editors are being ported next.
 Build instructions: [ports/README.md](ports/README.md). Plans: [ROADMAP.en.md](ROADMAP.en.md).
 
 ## UI language

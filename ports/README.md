@@ -16,15 +16,18 @@
 | `windows/` | Visual Studio 2022 solution `RayTracer.sln` |
 | `linux/` | `.desktop` file |
 
-### What v0.1 can do
+### What it can do
 - Open JSON scenes (`example_scenes/*.json`) or the built-in samples
 - Render at preview / medium / full quality (multithreaded), cancel, show progress
 - Pick the animation time, export the animation as a PNG sequence, save the image as PNG
 - Japanese / English UI, switched instantly from the 🌐 menu
 - Shapes: sphere, box, plane, cylinder, cone, torus, sierpinski, cubeframe, holedcube, gear, sdf, voxel, OBJ / STL meshes
+- **glTF 2.0 / GLB**: PBR materials and textures, normal maps, alpha, transmission, clearcoat, lights, cameras, animations. Opening a model (.gltf / .glb / .obj / .stl) places it in a test scene with floor, sun, sky and an orbiting camera
+- **Denoising** (edge-preserving À-Trous) and **adaptive sampling**
+- **GPU path tracing** with OpenGL 4.3 compute shaders (OpenGL ES 3.1 on mobile). Works on older GPUs such as the GeForce GT 650M; laptops are asked to use the discrete GPU. Falls back to the CPU when the GPU is not available
 
 ### Not yet
-glTF / GLB, GPU rendering, denoising, adaptive sampling, MP4, the scene editor and the glTF editor (see [ROADMAP.en.md](../ROADMAP.en.md)).
+MP4, camera-work generation, motion files (`.anim.json`), the space battle generator, the scene editor and the glTF editor, Metal on iPhone / iPad (see [ROADMAP.en.md](../ROADMAP.en.md)).
 
 ## Requirements
 - **Qt 6.4 or later** with Qt Quick and Qt Quick Controls (6.8 LTS recommended)
@@ -123,14 +126,17 @@ Qt Creator can also open `ports/qt/CMakeLists.txt` directly for all platforms (c
 | `windows/` | Visual Studio 2022 のソリューション `RayTracer.sln` |
 | `linux/` | `.desktop` ファイル |
 
-### 第 1 版でできること
+### できること
 - JSON シーン（`example_scenes/*.json`）や内蔵サンプルを開く
 - プレビュー / 中 / 最高 の画質でレンダリング（マルチスレッド・中止・進捗表示）
 - アニメーションの時刻を選ぶ、PNG 連番で書き出す、画像を PNG で保存
 - 日本語 / English（🌐 メニューですぐ切り替え）
 - 形状：球・箱・平面・円柱・円錐・トーラス・シェルピンスキー・枠立方体・穴あき立方体・歯車・SDF・ボクセル・OBJ / STL
+- **glTF 2.0 / GLB**：PBR 材質とテクスチャ・法線マップ・切り抜き/半透明・透過・クリアコート・光源・カメラ・アニメーション。モデル（.gltf / .glb / .obj / .stl）を開くと、床・太陽・空・カメラの一周付きのシーンに置きます
+- **ノイズ除去**（輪郭を保つ À-Trous）と**適応サンプリング**
+- **GPU パストレーシング**（OpenGL 4.3 のコンピュートシェーダ。モバイルは OpenGL ES 3.1）。GeForce GT 650M のような古い GPU でも動きます。ノート PC では性能の高い GPU を使うよう指定。GPU が使えないときは CPU で描きます
 
-まだ：glTF / GLB、GPU、ノイズ除去、適応サンプリング、MP4、シーンエディタ、glTF エディタ（[ROADMAP.md](../ROADMAP.md)）。
+まだ：MP4、カメラワークの自動生成、動きのファイル（`.anim.json`）、宇宙戦闘シーンの生成、シーンエディタ、glTF エディタ、iPhone / iPad の Metal（[ROADMAP.md](../ROADMAP.md)）。
 
 ### 必要なもの
 - **Qt 6.4 以上**（Qt Quick・Qt Quick Controls を含む。6.8 LTS を推奨）、CMake 3.21 以上、C++17 のコンパイラ

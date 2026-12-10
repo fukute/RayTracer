@@ -82,7 +82,7 @@ Mac 以外の画面は **Qt 6** で作ります。詳しくは [ROADMAP.md](ROAD
 | 5 | **iPad / iPhone（Qt 6）** | 🔧 第 1 版：タッチ向け画面と Xcode プロジェクト生成の設定。実機未確認 |
 | 6 | **Android（Qt 6）** | 🔧 第 1 版：CMake + Qt for Android の設定。実機未確認 |
 
-Qt 版（第 1 版）は JSON シーンを開いてレンダリング・PNG 保存・PNG 連番の書き出しができます。glTF・GPU・ノイズ除去・MP4・エディタはまだです。
+Qt 版は JSON シーンと glTF / GLB を開いて、CPU または GPU（OpenGL）でレンダリングできます（ノイズ除去・適応サンプリング・PNG 保存・PNG 連番）。MP4・カメラワーク・エディタはこれから移植します。
 ビルド方法は [ports/README.md](ports/README.md) をご覧ください。
 
 ## 画面の言語

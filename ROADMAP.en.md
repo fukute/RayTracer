@@ -33,7 +33,10 @@ macOS keeps the current SwiftUI edition for now (the Qt edition also builds on m
 
 - [x] `ports/core`: dependency-free C++17. JSON loading, shapes (including SDF, voxels, OBJ/STL), materials, lights, sky, camera (depth of field), keyframes, BVH, path tracer (next event estimation), tone mapping, PNG writer
 - [x] `ports/cli`: command-line renderer `rt_cli` (still images and PNG sequences)
-- [ ] glTF / GLB, denoising, adaptive sampling, GPU, MP4
+- [x] glTF / GLB, denoising, adaptive sampling
+- [x] GPU: OpenGL 4.3 / ES 3.1 compute shaders (Windows, Linux, Android; older GPUs such as the GeForce GT 650M included)
+- [ ] MP4, camera-work generation, `.anim.json`, space battle scene, editors
+- [ ] GPU on iPhone / iPad (Metal)
 
 | Part | Now (Swift) | Portable core |
 |---|---|---|
