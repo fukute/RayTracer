@@ -79,6 +79,8 @@ struct RenderRequest {
     int threads = 0;                 // 0 = CPU のコア数
     int width = 0, height = 0;       // 0 以外なら大きさを上書き
     int samplesPerPixel = 0;         // 0 以外ならサンプル数を上書き
+    bool denoise = true;             // ノイズ除去 (輪郭を保つ À-Trous フィルタ)
+    bool adaptive = true;            // 適応サンプリング (落ち着いた画素は早めに打ち切る。最低 16 サンプル)
 };
 
 /// 明るさの値そのまま (トーンマップ前) の画像。rgb は width*height*3 個

@@ -122,6 +122,122 @@ static Vec3 radiance(const World& w, Ray ray, Rng& rng) {
     return L;
 }
 
+// ---------------------------------------------------------------- ノイズ除去 (macOS 版 Denoiser.swift と同じ考え方)
+// 画素ごとの「手がかり」: 最初に当たった面の法線・地の色・距離。これは 1 本の光線でノイズなく求まる
+struct Features {
+    std::vector<float> normal, albedo, depth;
+};
+
+static void computeFeatures(const World& w, int W, int H, int threads, Features& f) {
+    f.normal.assign((size_t)W * H * 3, 0.f);
+    f.albedo.assign((size_t)W * H * 3, 0.f);
+    f.depth.assign((size_t)W * H, 1e30f);
+    std::atomic<int> nextRow{0};
+    auto work = [&]() {
+        Rng rng(99);
+        for (int y; (y = nextRow++) < H;) {
+            for (int x = 0; x < W; ++x) {
+                Ray r = w.camera.ray((x + 0.5) / W, 1 - (y + 0.5) / H, rng);
+                size_t i = (size_t)y * W + x;
+                Hit h;
+                Vec3 a, n;
+                if (w.hit(r, 1e-4, kInf, h)) {
+                    n = h.n;
+                    f.depth[i] = (float)h.t;
+                    switch (h.mat->kind) {     // 鏡・ガラスは映り込みがそのまま絵なので、地の色は白で割らない
+                    case Material::Kind::Metal: case Material::Kind::Glass: a = Vec3(1, 1, 1); break;
+                    case Material::Kind::Emissive: a = Vec3(1, 1, 1); break;
+                    default: a = h.mat->albedoAt(h);
+                    }
+                } else {
+                    a = Vec3(1, 1, 1);
+                }
+                for (int k = 0; k < 3; ++k) { f.normal[3 * i + k] = (float)n[k]; f.albedo[3 * i + k] = (float)a[k]; }
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int t = 0; t < threads; ++t) pool.emplace_back(work);
+    for (auto& t : pool) t.join();
+}
+
+/// À-Trous ウェーブレット・フィルタ: 間隔を 1,2,4,8,16 と広げながら 5×5 でぼかす。
+/// 色・法線・距離・地の色が大きく違う隣とは混ぜないので、輪郭や模様は残る
+static void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var, const Features& f, int W, int H, int threads) {
+    const size_t N = (size_t)W * H;
+    // 地の色で割って「光の当たり方」だけをぼかす (模様をぼかさない)
+    std::vector<float> c(N * 3), tmp(N * 3);
+    for (size_t i = 0; i < N * 3; ++i) c[i] = rgb[i] / std::max(f.albedo[i], 0.02f);
+    // ばらつきは 3×3 でならしてから使う (1 画素の見積もりは当てにならない)
+    std::vector<float> v(N), vtmp(N);
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            float s = 0, n = 0;
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx) {
+                    int xx = x + dx, yy = y + dy;
+                    if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+                    s += var[(size_t)yy * W + xx]; n += 1;
+                }
+            v[(size_t)y * W + x] = s / n;
+        }
+    static const float k5[5] = {1.f / 16, 1.f / 4, 3.f / 8, 1.f / 4, 1.f / 16};
+    auto lum = [](const float* p) { return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]; };
+    for (int it = 0; it < 5; ++it) {
+        const int step = 1 << it;
+        std::atomic<int> nextRow{0};
+        auto work = [&]() {
+            for (int y; (y = nextRow++) < H;) {
+                for (int x = 0; x < W; ++x) {
+                    size_t i = (size_t)y * W + x;
+                    const float* cp = &c[3 * i];
+                    const float lp = lum(cp);
+                    const float sigL = 4.0f * std::sqrt(std::max(v[i], 0.f)) + 0.02f * (lp + 0.02f) + 1e-3f;
+                    const float* np = &f.normal[3 * i];
+                    const float dp = f.depth[i];
+                    const float* ap = &f.albedo[3 * i];
+                    float sum[3] = {0, 0, 0}, wsum = 0, vsum = 0;
+                    for (int dy = -2; dy <= 2; ++dy) {
+                        int yy = y + dy * step;
+                        if (yy < 0 || yy >= H) continue;
+                        for (int dx = -2; dx <= 2; ++dx) {
+                            int xx = x + dx * step;
+                            if (xx < 0 || xx >= W) continue;
+                            size_t j = (size_t)yy * W + xx;
+                            const float* cq = &c[3 * j];
+                            const float* nq = &f.normal[3 * j];
+                            const float* aq = &f.albedo[3 * j];
+                            float wn = std::max(0.f, np[0] * nq[0] + np[1] * nq[1] + np[2] * nq[2]);
+                            wn *= wn; wn *= wn; wn *= wn; wn *= wn; wn *= wn;     // 32 乗 (向きが違う面とは混ぜない)
+                            if (np[0] == 0 && np[1] == 0 && np[2] == 0 && nq[0] == 0 && nq[1] == 0 && nq[2] == 0) wn = 1;
+                            float dz = std::fabs(dp - f.depth[j]) / (std::max(dp, 1e-3f) * 0.02f * step + 1e-4f);
+                            float da = std::fabs(ap[0] - aq[0]) + std::fabs(ap[1] - aq[1]) + std::fabs(ap[2] - aq[2]);
+                            float wl = std::fabs(lp - lum(cq)) / sigL;
+                            float e = dz + wl + da * 4.f;
+                            if (e > 12.f || wn < 1e-6f) continue;
+                            float w = k5[dx + 2] * k5[dy + 2] * wn * std::exp(-e);
+                            sum[0] += cq[0] * w; sum[1] += cq[1] * w; sum[2] += cq[2] * w;
+                            wsum += w; vsum += w * w * v[j];
+                        }
+                    }
+                    if (wsum > 1e-12f) {
+                        for (int k = 0; k < 3; ++k) tmp[3 * i + k] = sum[k] / wsum;
+                        vtmp[i] = vsum / (wsum * wsum);
+                    } else {
+                        for (int k = 0; k < 3; ++k) tmp[3 * i + k] = cp[k];
+                        vtmp[i] = v[i];
+                    }
+                }
+            }
+        };
+        std::vector<std::thread> pool;
+        for (int t = 0; t < threads; ++t) pool.emplace_back(work);
+        for (auto& t : pool) t.join();
+        c.swap(tmp); v.swap(vtmp);
+    }
+    for (size_t i = 0; i < N * 3; ++i) rgb[i] = c[i] * std::max(f.albedo[i], 0.02f);
+}
+
 // ---------------------------------------------------------------- 描画 (タイル分割・複数スレッド)
 Image Renderer::render(const Scene& scene, const RenderRequest& req,
                        const std::function<void(double, const Image*)>& progress, const std::atomic<bool>* cancel) {
@@ -149,6 +265,28 @@ Image Renderer::render(const Scene& scene, const RenderRequest& req,
     }
     int done = 0;
     uint64_t seedBase = 0x1234567ull;
+    const size_t NP = (size_t)W * H;
+    std::vector<double> acc2(NP, 0.0);            // 明るさの 2 乗の和 (ばらつき = 誤差の見積もり)
+    std::vector<int> count(NP, 0);                // 画素ごとのサンプル数 (適応サンプリングで変わる)
+    std::vector<unsigned char> settled(NP, 0);    // 落ち着いた画素 (もう追加しない)
+    Features feat;
+    const bool doDenoise = req.denoise;
+    if (doDenoise) computeFeatures(world, W, H, threads, feat);
+    const int minAdaptive = std::max(16, spp / 8);
+
+    // 途中経過・完成の画像 (ノイズ除去をかける)
+    auto resolve = [&](Image& img) {
+        std::vector<float> var(NP, 0.f);
+        for (size_t p = 0; p < NP; ++p) {
+            int n = std::max(count[p], 1);
+            for (int k = 0; k < 3; ++k) img.rgb[3 * p + k] = (float)(acc[3 * p + k] / n);
+            double m = (acc[3 * p] + acc[3 * p + 1] + acc[3 * p + 2]) / (3.0 * n);
+            double v = std::max(0.0, acc2[p] / n - m * m);
+            var[p] = (float)(v / n);                    // 平均の分散
+        }
+        if (doDenoise) denoiseImage(img.rgb, var, feat, W, H, threads);
+    };
+
     for (size_t round = 0; round < schedule.size(); ++round) {
         if (cancel && cancel->load()) break;
         int n = schedule[round];
@@ -163,14 +301,23 @@ Image Renderer::render(const Scene& scene, const RenderRequest& req,
                 int x0 = (ti % tx) * tile, y0 = (ti / tx) * tile;
                 for (int y = y0; y < std::min(y0 + tile, H); ++y)
                     for (int x = x0; x < std::min(x0 + tile, W); ++x) {
-                        Vec3 sum;
+                        size_t p = (size_t)y * W + x;
+                        if (settled[p]) continue;
+                        Vec3 sum; double sum2 = 0;
                         for (int s = 0; s < n; ++s) {
                             double u = (x + rng.uniform()) / W, v = (y + rng.uniform()) / H;
                             Vec3 c = radiance(world, world.camera.ray(u, 1 - v, rng), rng);
-                            if (c.finite()) sum += c;
+                            if (!c.finite()) c = Vec3();
+                            // まれに出るとても明るいサンプル (ホタル) を抑える
+                            double mc = c.maxComp();
+                            if (mc > 20.0) c = c * (20.0 / mc);
+                            sum += c;
+                            double l = (c.x + c.y + c.z) / 3;
+                            sum2 += l * l;
                         }
-                        size_t i = ((size_t)y * W + x) * 3;
-                        acc[i] += sum.x; acc[i + 1] += sum.y; acc[i + 2] += sum.z;
+                        acc[3 * p] += sum.x; acc[3 * p + 1] += sum.y; acc[3 * p + 2] += sum.z;
+                        acc2[p] += sum2;
+                        count[p] += n;
                     }
                 int f = ++finished;
                 if (progress && (f % std::max(1, tiles / 20) == 0)) {
@@ -184,10 +331,23 @@ Image Renderer::render(const Scene& scene, const RenderRequest& req,
         for (auto& th : pool) th.join();
         if (cancel && cancel->load()) break;
         done += n;
-        for (size_t i = 0; i < acc.size(); ++i) out.rgb[i] = (float)(acc[i] / done);
-        if (progress) progress((double)done / spp, &out);
+        // 適応サンプリング: 誤差 (平均の標準偏差) が明るさに比べて十分小さい画素は打ち切る
+        if (req.adaptive && done >= minAdaptive && round + 1 < schedule.size()) {
+            size_t nSettled = 0;
+            for (size_t p = 0; p < NP; ++p) {
+                if (settled[p]) { ++nSettled; continue; }
+                int c = count[p];
+                double m = (acc[3 * p] + acc[3 * p + 1] + acc[3 * p + 2]) / (3.0 * c);
+                double v = std::max(0.0, acc2[p] / c - m * m);
+                double err = std::sqrt(v / c);
+                if (err < 0.012 * (m + 0.08)) { settled[p] = 1; ++nSettled; }
+            }
+            if (nSettled == NP) { done = spp; }
+        }
+        if (progress && done < spp) { resolve(out); progress((double)done / spp, &out); }
+        if (done >= spp) break;
     }
-    if (done > 0) for (size_t i = 0; i < acc.size(); ++i) out.rgb[i] = (float)(acc[i] / done);
+    if (done > 0) resolve(out);
     return out;
 }
 

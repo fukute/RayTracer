@@ -186,6 +186,24 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             onClicked: rc.rendering ? rc.cancel() : rc.render(2)
                         }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            CheckBox {
+                                text: qsTr("ノイズ除去")
+                                checked: rc.denoise
+                                onToggled: rc.denoise = checked
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("輪郭を保ってざらつきを取ります (少ないサンプル数でも見やすく)")
+                            }
+                            CheckBox {
+                                text: qsTr("適応サンプリング")
+                                checked: rc.adaptive
+                                onToggled: rc.adaptive = checked
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("落ち着いた画素は早めに打ち切って速くします")
+                            }
+                        }
                         ProgressBar {
                             value: rc.progress
                             Layout.fillWidth: true

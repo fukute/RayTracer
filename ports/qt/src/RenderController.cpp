@@ -8,11 +8,15 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
 
 RenderController::RenderController(QObject* parent) : QObject(parent) {
     status_ = tr("シーンが読み込まれていません");
+    QSettings st;
+    denoise_ = st.value(QStringLiteral("render/denoise"), true).toBool();
+    adaptive_ = st.value(QStringLiteral("render/adaptive"), true).toBool();
 }
 
 RenderController::~RenderController() {
@@ -56,6 +60,28 @@ void RenderController::setTime(double t) {
     if (qFuzzyCompare(t + 1, time_ + 1)) return;
     time_ = t;
     emit timeChanged();
+}
+
+// ---------------------------------------------------------------- 描画の設定 (ノイズ除去・適応サンプリング)
+void RenderController::setDenoise(bool on) {
+    if (denoise_ == on) return;
+    denoise_ = on;
+    QSettings().setValue(QStringLiteral("render/denoise"), on);
+    emit optionsChanged();
+}
+
+void RenderController::setAdaptive(bool on) {
+    if (adaptive_ == on) return;
+    adaptive_ = on;
+    QSettings().setValue(QStringLiteral("render/adaptive"), on);
+    emit optionsChanged();
+}
+
+rt::RenderRequest RenderController::baseRequest() const {
+    rt::RenderRequest r;
+    r.denoise = denoise_;
+    r.adaptive = adaptive_;
+    return r;
 }
 
 void RenderController::setStatus(const QString& s) {
@@ -158,7 +184,7 @@ void RenderController::publish(const rt::Image& img) {
 void RenderController::render(int quality) {
     if (!scene_) return;
     auto scene = scene_;
-    rt::RenderRequest req;
+    rt::RenderRequest req = baseRequest();
     req.time = time_;
     req.quality = quality == 0 ? rt::Quality::Preview : (quality == 1 ? rt::Quality::Medium : rt::Quality::Full);
     const QString names[3] = {tr("プレビュー"), tr("ミディアム"), tr("フル品質")};
@@ -226,10 +252,11 @@ void RenderController::exportAnimation(const QUrl& folder) {
     const double f = fps();
     appendLog(QStringLiteral("🎬 ") + tr("アニメーション書き出し開始: %1 フレーム → %2").arg(frames).arg(dir));
     setStatus(tr("アニメーションを書き出し中…"));
-    startJob([this, scene, frames, f, dir]() {
+    const rt::RenderRequest base = baseRequest();
+    startJob([this, scene, frames, f, dir, base]() {
         rt::Renderer r;
         for (int i = 0; i < frames && !cancel_; ++i) {
-            rt::RenderRequest req;
+            rt::RenderRequest req = base;
             req.time = i / f;
             rt::Image img = r.render(*scene, req, [this, i, frames](double p, const rt::Image*) {
                 double total = (i + p) / frames;

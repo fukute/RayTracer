@@ -30,6 +30,8 @@ class RenderController : public QObject {
     Q_PROPERTY(QStringList logLines READ logLines NOTIFY logChanged)
     Q_PROPERTY(QStringList samples READ samples CONSTANT)
     Q_PROPERTY(bool isMobile READ isMobile CONSTANT)
+    Q_PROPERTY(bool denoise READ denoise WRITE setDenoise NOTIFY optionsChanged)
+    Q_PROPERTY(bool adaptive READ adaptive WRITE setAdaptive NOTIFY optionsChanged)
 
 public:
     explicit RenderController(QObject* parent = nullptr);
@@ -51,6 +53,10 @@ public:
     QStringList samples() const;
     bool isMobile() const;
     QImage image() const;
+    bool denoise() const { return denoise_; }
+    void setDenoise(bool on);
+    bool adaptive() const { return adaptive_; }
+    void setAdaptive(bool on);
 
     /// シーンを開く (ファイル / Qt のリソース / Android の content://)
     Q_INVOKABLE void openScene(const QUrl& url);
@@ -78,6 +84,7 @@ signals:
     void frameChanged();
     void logChanged();
     void message(const QString& text);
+    void optionsChanged();
 
 private:
     void loadFromPath(const QString& path, const QString& displayName);
@@ -87,6 +94,8 @@ private:
     void finishJob(int id);
     void finishLoad(std::shared_ptr<rt::Scene> scene, const QString& err, const QString& path, const QString& name);
     int jobId_ = 0;
+    bool denoise_ = true, adaptive_ = true;
+    rt::RenderRequest baseRequest() const;
 
     std::shared_ptr<rt::Scene> scene_;
     QString scenePath_, sceneName_;

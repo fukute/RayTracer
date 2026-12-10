@@ -23,13 +23,6 @@
 namespace rt {
 
 // ---------------------------------------------------------------- 小道具
-static bool endsWithCI(const std::string& s, const std::string& suf) {
-    if (s.size() < suf.size()) return false;
-    for (size_t i = 0; i < suf.size(); ++i)
-        if (std::tolower((unsigned char)s[s.size() - suf.size() + i]) != std::tolower((unsigned char)suf[i])) return false;
-    return true;
-}
-
 static std::string base64Decode(const std::string& in, size_t start) {
     static int T[256];
     static bool init = [] {
@@ -189,7 +182,7 @@ struct Loader {
         if (!comps || !cs) return false;
         out.assign(count * comps, 0.f);
         if (a.has("bufferView")) {
-            const unsigned char* p; size_t len, stride;
+            const unsigned char* p = nullptr; size_t len = 0, stride = 0;
             if (!view(a.integer("bufferView", 0), p, len, stride)) return false;
             size_t off = (size_t)a.num("byteOffset", 0);
             size_t elem = (size_t)comps * cs;
@@ -202,7 +195,7 @@ struct Loader {
         if (sp.isObject()) {
             size_t n = (size_t)sp.num("count", 0);
             const Json& si = sp["indices"]; const Json& sv = sp["values"];
-            const unsigned char *pi, *pv; size_t li, lv, s1, s2;
+            const unsigned char *pi = nullptr, *pv = nullptr; size_t li = 0, lv = 0, s1 = 0, s2 = 0;
             if (!view(si.integer("bufferView", 0), pi, li, s1) || !view(sv.integer("bufferView", 0), pv, lv, s2)) return false;
             pi += (size_t)si.num("byteOffset", 0); pv += (size_t)sv.num("byteOffset", 0);
             int ict = si.integer("componentType", 5125), ics = compSize(ict);
@@ -263,7 +256,7 @@ struct Loader {
             const Json& im = imgs[i];
             std::string bytes;
             if (im.has("bufferView")) {
-                const unsigned char* p; size_t len, stride;
+                const unsigned char* p = nullptr; size_t len = 0, stride = 0;
                 if (view(im.integer("bufferView", 0), p, len, stride)) bytes.assign((const char*)p, len);
             } else if (im.has("uri")) {
                 loadUri(im.str("uri"), bytes);
@@ -389,8 +382,8 @@ struct Loader {
                     // float に通すと 2^24 を超える番号が崩れるので、整数の型は直接読む
                     const Json& acc = doc["accessors"][(size_t)p.integer("indices", 0)];
                     if (acc.integer("componentType", 0) == 5125 && acc.has("bufferView") && !acc["sparse"].isObject()) {
-                        const unsigned char* bp; size_t len, stride;
-                        view(acc.integer("bufferView", 0), bp, len, stride);
+                        const unsigned char* bp = nullptr; size_t len = 0, stride = 0;
+                        if (!view(acc.integer("bufferView", 0), bp, len, stride)) continue;
                         bp += (size_t)acc.num("byteOffset", 0);
                         size_t cnt = (size_t)acc.num("count", 0);
                         if (stride == 0) stride = 4;

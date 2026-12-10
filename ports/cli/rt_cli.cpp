@@ -13,7 +13,7 @@
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::printf("usage: rt_cli scene.json out.png [--time T] [--quality preview|medium|full] [--spp N] [--size WxH] [--threads N]\n"
+        std::printf("usage: rt_cli scene.json out.png [--time T] [--quality preview|medium|full] [--spp N] [--size WxH] [--threads N] [--no-denoise] [--no-adaptive]\n"
                     "       rt_cli scene.json out_dir --animation [--quality ...]\n");
         return 1;
     }
@@ -29,6 +29,8 @@ int main(int argc, char** argv) {
         else if (a == "--size") { std::string s = next(); std::sscanf(s.c_str(), "%dx%d", &req.width, &req.height); }
         else if (a == "--quality") { std::string q = next(); req.quality = q == "preview" ? rt::Quality::Preview : (q == "medium" ? rt::Quality::Medium : rt::Quality::Full); }
         else if (a == "--animation") animation = true;
+        else if (a == "--no-denoise") req.denoise = false;
+        else if (a == "--no-adaptive") req.adaptive = false;
     }
     std::string err;
     auto scene = rt::Scene::loadFile(scenePath, &err);
