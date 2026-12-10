@@ -26,6 +26,74 @@
   <PropertyGroup Condition="'$(QTDIR)'==''">
     <QTDIR></QTDIR>
   </PropertyGroup>
+  <!-- QTDIR が ...\bin を指していたら 1 つ上にする / accept QTDIR pointing at ...\bin -->
+  <PropertyGroup Condition="'$(QTDIR)'!=''"><_RtQtDir>$(QTDIR.Trim().Trim('"').TrimEnd('\'))</_RtQtDir></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'!='' and !Exists('$(_RtQtDir)\bin\moc.exe') and Exists('$(_RtQtDir)\moc.exe')"><_RtQtDir>$([System.IO.Path]::GetDirectoryName($(_RtQtDir)))</_RtQtDir></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'!=''"><QTDIR>$(_RtQtDir)</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.15.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.15.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.14.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.14.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.13.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.13.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.12.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.12.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.11.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.11.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.3\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.3\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.2\msvc2022_64</QTDIR></PropertyGroup>
@@ -34,6 +102,10 @@
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.1\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.0\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.3\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.3\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.2\msvc2022_64</QTDIR></PropertyGroup>
@@ -42,6 +114,8 @@
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.1\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.0\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.5\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.4\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.3\msvc2022_64</QTDIR></PropertyGroup>
@@ -52,6 +126,10 @@
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.1\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.0\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.3\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.3\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.2\msvc2022_64</QTDIR></PropertyGroup>
@@ -60,6 +138,10 @@
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.1\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.0\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.3\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.3\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.2\msvc2022_64</QTDIR></PropertyGroup>
@@ -68,6 +150,10 @@
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.1\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.0\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.5\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.5\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.5\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.5\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.4\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.3\msvc2022_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.3\msvc2019_64</QTDIR></PropertyGroup>
   <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.2\msvc2022_64</QTDIR></PropertyGroup>

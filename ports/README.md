@@ -49,7 +49,7 @@ The projects use the default toolset of the Visual Studio that opens them (v143 
 2. Install **Qt 6 for MSVC 2022 64-bit** (6.5 or later, 6.8 LTS recommended) with the Qt Online Installer. **Qt VS Tools are not needed.**
 3. Open `ports\windows\RayTracer.sln`, choose **Release | x64**, set **RayTracerQt** as the startup project and press F5
 
-The project finds Qt automatically under `C:\Qt\6.x.y\msvc2022_64` (newest first). If Qt is elsewhere, set the environment variable `QTDIR` (e.g. `D:\Qt\6.8.3\msvc2022_64`, then restart Visual Studio) or write the path in the marked line of `RayTracerQt.vcxproj`. The build log shows the Qt folder it used (`Qt: ...`).
+The project finds Qt automatically under `C:\Qt\6.x.y\msvc2022_64` (newest first). If Qt is elsewhere, set the environment variable `QTDIR` to the Qt folder or its `bin` folder (e.g. `D:\Qt\6.8.3\msvc2022_64`, then restart Visual Studio) or write the path in the marked line of `RayTracerQt.vcxproj`. The build log shows the Qt folder it used (`Qt: ...`).
 
 Output goes to `ports\windows\build\x64\Release\`. The project runs `windeployqt` after building, so the folder can be zipped and copied to other PCs (the Visual C++ runtime is needed there).
 `rt_cli` (console renderer) and `rtcore` (static library) are in the same solution.
@@ -142,7 +142,7 @@ Qt Creator can also open `ports/qt/CMakeLists.txt` directly for all platforms (c
 2. Qt Online Installer で **Qt 6（6.5 以上、6.8 LTS を推奨）の MSVC 2022 64-bit** をインストール。**Qt VS Tools は不要です**
 3. `ports\windows\RayTracer.sln` を開き、**Release | x64** を選び、**RayTracerQt** をスタートアッププロジェクトにして F5
 
-Qt は `C:\Qt\6.x.y\msvc2022_64` から自動で探します（新しい版を優先）。別の場所に入れたときは、環境変数 `QTDIR`（例：`D:\Qt\6.8.3\msvc2022_64`。設定後に Visual Studio を再起動）を設定するか、`RayTracerQt.vcxproj` の「ここに Qt のパスを書く」の行に書いてください。使った Qt のフォルダはビルドの出力に `Qt: ...` と表示されます。
+Qt は `C:\Qt\6.x.y\msvc2022_64` から自動で探します（新しい版を優先）。別の場所に入れたときは、環境変数 `QTDIR` に Qt のフォルダか、その `bin` フォルダ（例：`D:\Qt\6.8.3\msvc2022_64`。設定後に Visual Studio を再起動）を設定するか、`RayTracerQt.vcxproj` の「ここに Qt のパスを書く」の行に書いてください。使った Qt のフォルダはビルドの出力に `Qt: ...` と表示されます。
 
 できたものは `ports\windows\build\x64\Release\` に出ます。ビルド後に `windeployqt` が動くので、このフォルダをまとめて別の PC にコピーして使えます（Visual C++ ランタイムが必要）。
 CMake でのビルド方法は上の英語の欄を参照してください。
