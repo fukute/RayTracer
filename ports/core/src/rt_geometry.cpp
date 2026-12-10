@@ -323,20 +323,39 @@ bool TriangleMesh::hitTri(uint32_t t, const Ray& r, double tmin, double& tbest, 
     if (v < 0 || u + v > 1) return false;
     double tt = e2.dot(q) * inv;
     if (tt < tmin || tt > tbest) return false;
+    uint32_t i0 = idx[3 * t], i1 = idx[3 * t + 1], i2 = idx[3 * t + 2];
+    double w0 = 1 - u - v;
+    double hu = u, hv = v;
+    if (!uv.empty()) {
+        hu = uv[2 * i0] * w0 + uv[2 * i1] * u + uv[2 * i2] * v;
+        hv = uv[2 * i0 + 1] * w0 + uv[2 * i1 + 1] * u + uv[2 * i2 + 1] * v;
+    }
+    if (mat && mat->hasAlpha()) {      // 切り抜き・半透明: 素通りする点なら当たらない
+        uint64_t seed = (uint64_t)t * 0x9E3779B97F4A7C15ull;
+        double key[4] = {r.o.x + r.o.y * 3.1 + r.o.z * 7.7, r.d.x, r.d.y, r.d.z};
+        for (double k : key) { uint64_t b; std::memcpy(&b, &k, 8); seed = (seed ^ b) * 0x100000001B3ull; }
+        if (mat->passThrough(hu, hv, seed)) return false;
+    }
     tbest = tt;
     h.t = tt; h.p = r.at(tt);
-    Vec3 n;
-    if (!nrm.empty()) {
-        n = (nrm[idx[3 * t]] * (1 - u - v) + nrm[idx[3 * t + 1]] * u + nrm[idx[3 * t + 2]] * v).normalized();
-    } else {
-        n = e1.cross(e2).normalized();
+    Vec3 gn = e1.cross(e2).normalized();
+    Vec3 n = nrm.empty() ? gn : (nrm[i0] * w0 + nrm[i1] * u + nrm[i2] * v).normalized();
+    if (n.length2() < 1e-20) n = gn;
+    bool front = r.d.dot(n) < 0;
+    if (mat && mat->hasNormalMap() && !uv.empty()) {   // 法線マップ: UV の向き (接線) から法線を曲げる
+        double du1 = uv[2 * i1] - uv[2 * i0], dv1 = uv[2 * i1 + 1] - uv[2 * i0 + 1];
+        double du2 = uv[2 * i2] - uv[2 * i0], dv2 = uv[2 * i2 + 1] - uv[2 * i0 + 1];
+        double det2 = du1 * dv2 - du2 * dv1;
+        if (std::fabs(det2) > 1e-14) {
+            double ri = 1.0 / det2;
+            Vec3 dpdu = (e1 * dv2 - e2 * dv1) * ri, dpdv = (e2 * du1 - e1 * du2) * ri;
+            n = mat->perturbNormal(n, dpdu, dpdv, hu, hv);
+        }
     }
-    h.setFaceNormal(r, n);
-    if (!uv.empty()) {
-        uint32_t i0 = idx[3 * t], i1 = idx[3 * t + 1], i2 = idx[3 * t + 2];
-        h.u = uv[2 * i0] * (1 - u - v) + uv[2 * i1] * u + uv[2 * i2] * v;
-        h.v = uv[2 * i0 + 1] * (1 - u - v) + uv[2 * i1 + 1] * u + uv[2 * i2 + 1] * v;
-    } else { h.u = u; h.v = v; }
+    h.front = front;
+    h.n = front ? n : -n;
+    h.u = hu; h.v = hv;
+    h.prim = t;
     h.mat = mat;
     return true;
 }

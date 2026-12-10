@@ -22,8 +22,8 @@ ApplicationWindow {
     // ------------------------------------------------------------ ダイアログ
     FileDialog {
         id: openDialog
-        title: qsTr("JSON シーンを開く")
-        nameFilters: [qsTr("JSON シーン (*.json)"), qsTr("すべてのファイル (*)")]
+        title: qsTr("シーン・3D モデルを開く")
+        nameFilters: [qsTr("シーン・3D モデル (*.json *.gltf *.glb *.obj *.stl)"), qsTr("JSON シーン (*.json)"), qsTr("3D モデル (*.gltf *.glb *.obj *.stl)"), qsTr("すべてのファイル (*)")]
         onAccepted: rc.openScene(selectedFile)
     }
     FileDialog {
@@ -52,7 +52,7 @@ ApplicationWindow {
                 icon.name: "document-open"
                 onClicked: openDialog.open()
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("JSON シーンを開く")
+                ToolTip.text: qsTr("シーン・3D モデルを開く")
             }
             ToolButton {
                 text: qsTr("サンプル")
@@ -297,7 +297,7 @@ ApplicationWindow {
                 visible: !rc.hasImage
                 spacing: 8
                 Label { text: "🔆"; font.pixelSize: 48; anchors.horizontalCenter: parent.horizontalCenter }
-                Label { text: qsTr("JSON シーンファイルを開いてレンダリングを開始"); color: "#cccccc"; anchors.horizontalCenter: parent.horizontalCenter }
+                Label { text: qsTr("JSON シーンや glTF / GLB / OBJ / STL を開いてレンダリング"); color: "#cccccc"; anchors.horizontalCenter: parent.horizontalCenter }
             }
             BusyIndicator {
                 anchors.right: parent.right

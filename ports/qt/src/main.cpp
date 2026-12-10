@@ -2,6 +2,7 @@
 // main.cpp — RayTracer Qt 版 (Windows / Linux / iPhone / iPad / Android)
 // RayTracer, Qt 6 edition. The UI is Qt Quick (QML), the renderer is the portable C++ core.
 // =====================================================================
+#include <cstring>
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
@@ -38,6 +39,17 @@ int main(int argc, char* argv[]) {
             const uchar* line = img.constScanLine(y);
             for (int x = 0; x < w * 3; ++x) rgb[(size_t)y * w * 3 + x] = line[x] / 255.0f;
         }
+        return true;
+    });
+
+    // glTF のテクスチャ (PNG / JPEG / WebP …のデータ) を RGBA に。Qt の画像プラグインで展開する
+    rt::setImageDecoder([](const std::string& bytes, int& w, int& h, std::vector<unsigned char>& rgba) {
+        QImage img = QImage::fromData(QByteArray::fromRawData(bytes.data(), (qsizetype)bytes.size()));
+        if (img.isNull()) return false;
+        img = img.convertToFormat(QImage::Format_RGBA8888);
+        w = img.width(); h = img.height();
+        rgba.resize((size_t)w * h * 4);
+        for (int y = 0; y < h; ++y) std::memcpy(&rgba[(size_t)y * w * 4], img.constScanLine(y), (size_t)w * 4);
         return true;
     });
 

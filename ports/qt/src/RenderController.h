@@ -84,7 +84,9 @@ private:
     void startJob(std::function<void()> job);
     void setStatus(const QString& s);
     void publish(const rt::Image& img);      // 描画スレッドから呼ぶ
-    void finishJob();
+    void finishJob(int id);
+    void finishLoad(std::shared_ptr<rt::Scene> scene, const QString& err, const QString& path, const QString& name);
+    int jobId_ = 0;
 
     std::shared_ptr<rt::Scene> scene_;
     QString scenePath_, sceneName_;

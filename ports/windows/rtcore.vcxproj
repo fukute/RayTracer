@@ -72,12 +72,14 @@
     <ClCompile Include="..\core\src\rt_shading.cpp" />
     <ClCompile Include="..\core\src\rt_scene.cpp" />
     <ClCompile Include="..\core\src\rt_render.cpp" />
+    <ClCompile Include="..\core\src\rt_gltf.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\core\src\rt_core.h" />
     <ClInclude Include="..\core\src\rt_internal.h" />
     <ClInclude Include="..\core\src\rt_math.h" />
     <ClInclude Include="..\core\src\rt_json.h" />
+    <ClInclude Include="..\core\src\rt_gltf.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -92,13 +92,22 @@ void RenderController::reload() {
 }
 
 void RenderController::loadFromPath(const QString& path, const QString& displayName) {
-    cancel();
-    if (worker_.joinable()) worker_.join();
-    std::string err;
-    auto scene = rt::Scene::loadFile(path.toStdString(), &err);
+    // 大きな glTF は読み込みに数秒かかるので、別スレッドで読む (画面を固めない)
+    setStatus(tr("読み込み中… %1").arg(displayName));
+    appendLog(QStringLiteral("📂 ") + tr("読み込み中… %1").arg(displayName));
+    startJob([this, path, displayName]() {
+        std::string err;
+        std::shared_ptr<rt::Scene> scene = rt::Scene::loadFile(path.toStdString(), &err);
+        const QString e = QString::fromStdString(err);
+        QMetaObject::invokeMethod(this, [this, scene, e, path, displayName]() { finishLoad(scene, e, path, displayName); },
+                                  Qt::QueuedConnection);
+    });
+}
+
+void RenderController::finishLoad(std::shared_ptr<rt::Scene> scene, const QString& err, const QString& path, const QString& displayName) {
     if (!scene) {
-        appendLog(QStringLiteral("❌ ") + tr("読み込みエラー: %1").arg(QString::fromStdString(err)));
-        setStatus(tr("読み込みエラー: %1").arg(QString::fromStdString(err)));
+        appendLog(QStringLiteral("❌ ") + tr("読み込みエラー: %1").arg(err));
+        setStatus(tr("読み込みエラー: %1").arg(err));
         return;
     }
     scene_ = scene;
@@ -121,13 +130,15 @@ void RenderController::startJob(std::function<void()> job) {
     progress_ = 0;
     emit renderingChanged();
     emit progressChanged();
-    worker_ = std::thread([this, job]() {
+    const int id = ++jobId_;
+    worker_ = std::thread([this, job, id]() {
         job();
-        QMetaObject::invokeMethod(this, [this]() { finishJob(); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [this, id]() { finishJob(id); }, Qt::QueuedConnection);
     });
 }
 
-void RenderController::finishJob() {
+void RenderController::finishJob(int id) {
+    if (id != jobId_) return;     // 後から始めた仕事がまだ動いている
     rendering_ = false;
     emit renderingChanged();
 }

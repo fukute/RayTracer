@@ -13,6 +13,22 @@ namespace rt {
 void buildWorld(const Scene& s, double time, World& w, double aspect);
 
 // ---------------------------------------------------------------- 光の計算 (次のイベント推定つき)
+static Vec3 cookTorranceP(const Vec3& n, const Vec3& L, const Vec3& V, const Vec3& albedo, double metallic, double rough) {
+    Vec3 H = (L + V).normalized();
+    double nV = std::max(0.001, n.dot(V)), nL = std::max(0.001, n.dot(L));
+    double nH = std::max(0.0, n.dot(H)), vH = std::max(0.0, V.dot(H));
+    double a = rough * rough, a2 = a * a;
+    double den = nH * nH * (a2 - 1) + 1;
+    double D = a2 / (kPi * den * den + 1e-7);
+    double k = (rough + 1) * (rough + 1) / 8;
+    double G = (nV / (nV * (1 - k) + k)) * (nL / (nL * (1 - k) + k));
+    Vec3 f0 = Vec3(0.04, 0.04, 0.04) * (1 - metallic) + albedo * metallic;
+    Vec3 F = f0 + (Vec3(1, 1, 1) - f0) * std::pow(1 - vH, 5);
+    Vec3 spec = F * std::min(D * G / (4 * nV * nL + 1e-7), 50.0);
+    Vec3 kD = (Vec3(1, 1, 1) - F) * (1 - metallic);
+    return kD * albedo + spec * kPi;    // このレンダラの拡散 (albedo·nL) と同じ尺度にそろえる (π 倍)
+}
+
 static Vec3 cookTorrance(const Hit& h, const Vec3& L, const Vec3& V, const Material& m) {
     const Vec3& n = h.n;
     Vec3 H = (L + V).normalized();
@@ -56,6 +72,15 @@ static Vec3 directLight(const World& w, const Hit& h, const Material& m, const V
         case Material::Kind::PBR:
             res += cookTorrance(h, s.dir, V, m) * s.color * nL;
             break;
+        case Material::Kind::GLTF: {
+            if (m.gltf->unlit) break;
+            Vec3 base; double a, metal, rough;
+            m.gltfAt(h, base, a, metal, rough);
+            double trans = m.gltf->transmission * (1 - metal);     // 透ける分は表面で散らない
+            if (trans > 0) base = base * (1 - trans);
+            res += cookTorranceP(h.n, s.dir, V, base, metal, rough) * s.color * nL;
+            break;
+        }
         case Material::Kind::Metal:     // 完全な鏡 (fuzz=0) は拡散の成分なし
             res += m.albedoAt(h) * s.color * (nL * 0.3 * m.fuzz);
             break;

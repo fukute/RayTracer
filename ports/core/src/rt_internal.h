@@ -22,6 +22,7 @@ struct Hit {
     Vec3 p, n;
     double u = 0, v = 0;
     bool front = true;
+    uint32_t prim = 0;                       // 三角形の番号など (半透明の乱数用)
     const Material* mat = nullptr;
     void setFaceNormal(const Ray& r, const Vec3& outward) {
         front = r.d.dot(outward) < 0;
@@ -107,6 +108,42 @@ std::shared_ptr<TriangleMesh> loadMeshFile(const std::string& path, bool smooth,
                                            const Material* m, std::string* error);
 
 // ---------------------------------------------------------------- 模様・材質
+/// 8 bit RGBA の画像 (glTF のテクスチャ)。上の行から順に並ぶ
+struct RGBAImage {
+    int w = 0, h = 0;
+    std::vector<unsigned char> px;
+};
+/// glTF のテクスチャ参照 (画像 + 繰り返し方 + KHR_texture_transform)
+struct TexRef {
+    std::shared_ptr<RGBAImage> img;
+    int wrapS = 0, wrapT = 0;                // 0 repeat, 1 clamp, 2 mirror
+    double m[6] = {1, 0, 0, 0, 1, 0};        // u' = m0 u + m1 v + m2,  v' = m3 u + m4 v + m5
+    bool nearest = false;
+    explicit operator bool() const { return (bool)img; }
+    /// 0〜1 の RGBA (sRGB の変換はしない)
+    void sample(double u, double v, float out[4]) const;
+};
+float srgbToLinear(float c);
+/// 画像のデータ (PNG / JPEG / WebP など) を RGBA に。setImageDecoder で渡された関数を使う
+bool decodeImage(const std::string& bytes, RGBAImage& out);
+
+/// glTF の PBR 材質 (metallic-roughness と拡張)
+struct GltfMat {
+    Vec3 baseColor{1, 1, 1};                 // リニア
+    double baseAlpha = 1;
+    TexRef baseTex;                          // sRGB
+    double metallic = 1, roughness = 1;
+    TexRef mrTex;                            // G = 粗さ, B = 金属度
+    TexRef normalTex; double normalScale = 1;
+    TexRef emissiveTex; Vec3 emissive;       // 強さ (emissive_strength) を掛けた後
+    int alphaMode = 0; double cutoff = 0.5;  // 0 OPAQUE, 1 MASK, 2 BLEND
+    double transmission = 0; TexRef transmissionTex;
+    double ior = 1.5;
+    bool tintByAlpha = false;               // BLEND + 透過: 透ける光の色を不透明度の分だけ付ける
+    double clearcoat = 0, clearcoatRoughness = 0;
+    bool unlit = false;
+};
+
 struct Texture {
     virtual ~Texture() = default;
     virtual Vec3 sample(double u, double v, const Vec3& p) const = 0;
@@ -118,7 +155,8 @@ TexturePtr makeGrid(const Vec3& base, const Vec3& line, double spacing, double w
 TexturePtr makeImageTexture(const std::string& path, const Json& cfg);    // 読めなければ nullptr
 
 struct Material {
-    enum class Kind { Diffuse, Metal, Glass, Emissive, Phong, PBR } kind = Kind::Diffuse;
+    enum class Kind { Diffuse, Metal, Glass, Emissive, Phong, PBR, GLTF } kind = Kind::Diffuse;
+    std::shared_ptr<const GltfMat> gltf;    // Kind::GLTF のとき
     TexturePtr albedo;
     double fuzz = 0, reflectivity = 1;      // 金属
     double ior = 1.5;                       // ガラス
@@ -130,6 +168,14 @@ struct Material {
     double metallic = 0;
 
     Vec3 albedoAt(const Hit& h) const;
+    /// glTF 材質の、この点での値 (地の色・不透明度・金属度・粗さ)
+    void gltfAt(const Hit& h, Vec3& base, double& alpha, double& metal, double& rough) const;
+    /// 切り抜き (MASK)・半透明 (BLEND) で、この点を素通りするなら true
+    bool passThrough(double u, double v, uint64_t seed) const;
+    bool hasAlpha() const { return gltf && gltf->alphaMode != 0; }
+    bool hasNormalMap() const { return gltf && (bool)gltf->normalTex; }
+    /// 法線マップで法線を曲げる (n: 外向きの法線, dpdu / dpdv: UV の向き)
+    Vec3 perturbNormal(const Vec3& n, const Vec3& dpdu, const Vec3& dpdv, double u, double v) const;
     Vec3 emitted(const Hit& h) const;
     /// 次の光線の向きと、色の掛け算 (減衰)。吸収されたら false
     bool scatter(const Ray& in, const Hit& h, Rng& rng, Vec3& attenuation, Ray& out) const;

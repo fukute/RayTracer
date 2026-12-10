@@ -38,6 +38,11 @@ struct AnimationInfo {
 using ImageLoader = std::function<bool(const std::string& path, int& width, int& height, std::vector<float>& rgb)>;
 void setImageLoader(ImageLoader loader);
 
+/// 画像データ (PNG / JPEG / WebP …のファイルの中身) を 8 bit RGBA に (glTF のテクスチャ用)。
+/// 上の行から順に width*height*4 個。Qt 版は QImage::fromData で用意する
+using ImageDecoder = std::function<bool(const std::string& bytes, int& width, int& height, std::vector<unsigned char>& rgba)>;
+void setImageDecoder(ImageDecoder decoder);
+
 /// ファイルの読み込み (シーン・メッシュ用)。Qt 版は QFile で用意する (Qt のリソース「:/...」や
 /// Android の content:// 、Windows の日本語のパスも読めるように)。未設定なら標準の ifstream
 using FileReader = std::function<bool(const std::string& path, std::string& data)>;
@@ -49,7 +54,9 @@ void setLogHandler(std::function<void(const std::string&)> handler);
 
 class Scene {
 public:
+    /// .json はシーン、.gltf / .glb / .obj / .stl は床・太陽・空・カメラの一周付きのお試しシーンに置いて開く
     static std::shared_ptr<Scene> loadFile(const std::string& path, std::string* error);
+    static bool isModelFile(const std::string& path);
     static std::shared_ptr<Scene> loadText(const std::string& json, const std::string& basePath, std::string* error);
 
     const RenderSettings& settings() const;
