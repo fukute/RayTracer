@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RayTracer Qt 版 (Qt Quick の画面)。Qt VS Tools (Visual Studio の拡張機能) が必要です
-     RayTracer, Qt edition. Requires the "Qt VS Tools" extension for Visual Studio. -->
+<!-- RayTracer Qt 版 (Qt Quick の画面)。Qt VS Tools は不要です。
+     Qt の場所は次の順で決まります: 環境変数 QTDIR → C:\Qt\6.x.y\msvc2022_64 (新しい版を自動で探す)
+     見つからないときは、下の「ここに Qt のパスを書く」の行に書いてください。
+     RayTracer, Qt edition. Qt VS Tools are NOT required. Qt is found from the QTDIR environment
+     variable, or automatically under C:\Qt\6.x.y\msvc2022_64 (newest first); otherwise set it below. -->
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -15,11 +18,64 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <ProjectGuid>{6F1D2A4B-3C5E-4D7F-8A9B-1C2D3E4F5A63}</ProjectGuid>
-    <Keyword>QtVS_v304</Keyword>
+    <Keyword>Win32Proj</Keyword>
     <RootNamespace>RayTracerQt</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <QtMsBuild Condition="'$(QtMsBuild)'=='' OR !Exists('$(QtMsBuild)\qt.targets')">$(MSBuildProjectDirectory)\QtMsBuild</QtMsBuild>
   </PropertyGroup>
+  <!-- ここに Qt のパスを書く / put your Qt path here, e.g. D:\Qt\6.8.3\msvc2022_64 -->
+  <PropertyGroup Condition="'$(QTDIR)'==''">
+    <QTDIR></QTDIR>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.10.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.10.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.9.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.9.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.4\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.4\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.4\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.4\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.8.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.8.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.7.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.7.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.6.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.6.0\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.3\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.3\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.3\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.3\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.2\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.2\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.2\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.2\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.1\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.1\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.1\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.1\msvc2019_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.0\msvc2022_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.0\msvc2022_64</QTDIR></PropertyGroup>
+  <PropertyGroup Condition="'$(QTDIR)'=='' and Exists('C:\Qt\6.5.0\msvc2019_64\bin\moc.exe')"><QTDIR>C:\Qt\6.5.0\msvc2019_64</QTDIR></PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
@@ -35,38 +91,16 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Condition="Exists('$(QtMsBuild)\qt_defaults.props')">
-    <Import Project="$(QtMsBuild)\qt_defaults.props" />
-  </ImportGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="QtSettings">
-    <!-- Qt VS Tools の「Qt Versions」で登録した名前に合わせてください / set to the Qt version name registered in Qt VS Tools -->
-    <QtInstall>6.8_msvc2022_64</QtInstall>
-    <QtModules>core;gui;qml;quick;quickcontrols2</QtModules>
-    <QtBuildConfig>debug</QtBuildConfig>
-    <QtDeploy>true</QtDeploy>
-    <QtDeployQmlDir>$(ProjectDir)..\qt\qml</QtDeployQmlDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="QtSettings">
-    <!-- Qt VS Tools の「Qt Versions」で登録した名前に合わせてください / set to the Qt version name registered in Qt VS Tools -->
-    <QtInstall>6.8_msvc2022_64</QtInstall>
-    <QtModules>core;gui;qml;quick;quickcontrols2</QtModules>
-    <QtBuildConfig>release</QtBuildConfig>
-    <QtDeploy>true</QtDeploy>
-    <QtDeployQmlDir>$(ProjectDir)..\qt\qml</QtDeployQmlDir>
-  </PropertyGroup>
-  <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
-    <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props. Install the Qt VS Tools extension (Qt VS Tools が見つかりません)." />
-  </Target>
-  <ImportGroup Label="ExtensionSettings" />
-  <ImportGroup Label="Shared" />
   <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="$(QtMsBuild)\Qt.props" />
   </ImportGroup>
   <PropertyGroup>
-    <OutDir>$(SolutionDir)build\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(SolutionDir)build\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <OutDir>$(MSBuildProjectDirectory)\build\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\build\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <TargetName>RayTracer</TargetName>
+    <!-- F5 で実行するとき Qt の DLL を見つけられるように / let F5 find the Qt DLLs -->
+    <LocalDebuggerEnvironment>PATH=$(QTDIR)\bin;%PATH%</LocalDebuggerEnvironment>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -74,17 +108,25 @@
       <SDLCheck>true</SDLCheck>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>..\core\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Qt 6 は /Zc:__cplusplus が必須 / Qt 6 requires /Zc:__cplusplus -->
+      <AdditionalOptions>/utf-8 /bigobj /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>..\core\src;..\qt\src;$(QTDIR)\include;$(QTDIR)\include\QtCore;$(QTDIR)\include\QtGui;$(QTDIR)\include\QtQml;$(QTDIR)\include\QtQuick;$(QTDIR)\include\QtQuickControls2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <!-- main() から始める (WinMain を用意しない) / start from main() -->
+      <!-- main() から始める / start from main() -->
       <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <AdditionalLibraryDirectories>$(QTDIR)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>Qt6Cored.lib;Qt6Guid.lib;Qt6Qmld.lib;Qt6Quickd.lib;Qt6QuickControls2d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <!-- Qt の DLL と QML モジュールを exe の横にコピー / copy Qt DLLs and QML modules next to the exe -->
+      <Command>"$(QTDIR)\bin\windeployqt.exe" --debug --no-translations --qmldir "$(MSBuildProjectDirectory)\..\qt\qml" "$(TargetPath)"</Command>
+      <Message>windeployqt</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -92,34 +134,59 @@
       <SDLCheck>true</SDLCheck>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>..\core\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Qt 6 は /Zc:__cplusplus が必須 / Qt 6 requires /Zc:__cplusplus -->
+      <AdditionalOptions>/utf-8 /bigobj /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>..\core\src;..\qt\src;$(QTDIR)\include;$(QTDIR)\include\QtCore;$(QTDIR)\include\QtGui;$(QTDIR)\include\QtQml;$(QTDIR)\include\QtQuick;$(QTDIR)\include\QtQuickControls2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;QT_NO_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <!-- main() から始める (WinMain を用意しない) / start from main() -->
+      <!-- main() から始める / start from main() -->
       <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <AdditionalLibraryDirectories>$(QTDIR)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>Qt6Core.lib;Qt6Gui.lib;Qt6Qml.lib;Qt6Quick.lib;Qt6QuickControls2.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
+    <PostBuildEvent>
+      <!-- Qt の DLL と QML モジュールを exe の横にコピー / copy Qt DLLs and QML modules next to the exe -->
+      <Command>"$(QTDIR)\bin\windeployqt.exe" --release --no-translations --qmldir "$(MSBuildProjectDirectory)\..\qt\qml" "$(TargetPath)"</Command>
+      <Message>windeployqt</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\qt\src\main.cpp" />
     <ClCompile Include="..\qt\src\RenderController.cpp" />
     <ClCompile Include="..\qt\src\Localization.cpp" />
+    <!-- moc / rcc が作るファイル / generated by moc and rcc -->
+    <ClCompile Include="$(IntDir)moc_RenderController.cpp" />
+    <ClCompile Include="$(IntDir)moc_Localization.cpp" />
+    <ClCompile Include="$(IntDir)qrc_resources.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <QtMoc Include="..\qt\src\RenderController.h" />
-    <QtMoc Include="..\qt\src\Localization.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <QtRcc Include="..\qt\resources.qrc" />
+    <CustomBuild Include="..\qt\src\RenderController.h">
+      <Command>"$(QTDIR)\bin\moc.exe" "%(FullPath)" -o "$(IntDir)moc_RenderController.cpp"</Command>
+      <Outputs>$(IntDir)moc_RenderController.cpp</Outputs>
+      <AdditionalInputs>$(QTDIR)\bin\moc.exe</AdditionalInputs>
+      <Message>moc RenderController.h</Message>
+    </CustomBuild>
+    <CustomBuild Include="..\qt\src\Localization.h">
+      <Command>"$(QTDIR)\bin\moc.exe" "%(FullPath)" -o "$(IntDir)moc_Localization.cpp"</Command>
+      <Outputs>$(IntDir)moc_Localization.cpp</Outputs>
+      <AdditionalInputs>$(QTDIR)\bin\moc.exe</AdditionalInputs>
+      <Message>moc Localization.h</Message>
+    </CustomBuild>
+    <CustomBuild Include="..\qt\resources.qrc">
+      <Command>"$(QTDIR)\bin\rcc.exe" --name resources "%(FullPath)" -o "$(IntDir)qrc_resources.cpp"</Command>
+      <Outputs>$(IntDir)qrc_resources.cpp</Outputs>
+      <AdditionalInputs>..\qt\qml\Main.qml;..\qt\i18n\en.json;..\qt\samples\full_scene.json;..\qt\samples\showcase_scene.json;..\qt\samples\advanced_scene.json;..\qt\samples\torusknot.obj</AdditionalInputs>
+      <Message>rcc resources.qrc</Message>
+    </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\qt\qml\Main.qml" />
@@ -130,8 +197,9 @@
       <Project>{6F1D2A4B-3C5E-4D7F-8A9B-1C2D3E4F5A61}</Project>
     </ProjectReference>
   </ItemGroup>
+  <Target Name="RayTracerCheckQt" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(QTDIR)\bin\moc.exe')" Text="Qt (MSVC 64-bit) が見つかりません。環境変数 QTDIR を設定するか、RayTracerQt.vcxproj の「ここに Qt のパスを書く」に書いてください (例: C:\Qt\6.8.3\msvc2022_64)。 / Qt for MSVC 64-bit not found: set the QTDIR environment variable or edit RayTracerQt.vcxproj. Current QTDIR='$(QTDIR)'" />
+    <Message Importance="High" Text="Qt: $(QTDIR)" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
-    <Import Project="$(QtMsBuild)\qt.targets" />
-  </ImportGroup>
 </Project>

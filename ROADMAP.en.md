@@ -51,7 +51,7 @@ The goal is for the macOS SwiftUI edition to call this core too (C++ / Swift int
 
 ### Stage 3 — Windows (Qt 6)
 
-- [x] Visual Studio 2022 solution `ports/windows/RayTracer.sln` (Qt VS Tools; three projects: rtcore / rt_cli / RayTracerQt)
+- [x] Visual Studio 2022 solution `ports/windows/RayTracer.sln` (no Qt VS Tools needed, Qt detected automatically; three projects: rtcore / rt_cli / RayTracerQt; VS 2022 / 2026)
 - [x] Qt Quick main window (open scene, samples, preview / medium / full, save, time, PNG sequence, log, Japanese / English)
 - [ ] Build and test on real Windows machines
 - Port order: main window → scene editor → glTF editor. GPU: Vulkan compute

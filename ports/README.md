@@ -46,11 +46,12 @@ Options: `--time T`, `--quality preview|medium|full`, `--spp N`, `--size WxH`, `
 The projects use the default toolset of the Visual Studio that opens them (v143 for 2022, v145 for 2026).
 
 1. Install **Visual Studio 2022 or 2026** with "Desktop development with C++"
-2. Install **Qt 6.8 for MSVC 2022 64-bit** with the Qt Online Installer
-3. In Visual Studio: Extensions → Manage Extensions → install **Qt Visual Studio Tools**; then Extensions → Qt VS Tools → Qt Versions → add the Qt folder (e.g. `C:\Qt\6.8.3\msvc2022_64`) and name it **`6.8_msvc2022_64`** (the name used by the project; or change *Qt Installation* in the RayTracerQt project properties)
-4. Open `ports\windows\RayTracer.sln`, choose **Release | x64**, set **RayTracerQt** as the startup project and press F5
+2. Install **Qt 6 for MSVC 2022 64-bit** (6.5 or later, 6.8 LTS recommended) with the Qt Online Installer. **Qt VS Tools are not needed.**
+3. Open `ports\windows\RayTracer.sln`, choose **Release | x64**, set **RayTracerQt** as the startup project and press F5
 
-Output goes to `ports\windows\build\x64\Release\`. The project runs `windeployqt` after building (Qt Deploy), so the folder can be zipped and copied to other PCs (the Visual C++ runtime is needed there).
+The project finds Qt automatically under `C:\Qt\6.x.y\msvc2022_64` (newest first). If Qt is elsewhere, set the environment variable `QTDIR` (e.g. `D:\Qt\6.8.3\msvc2022_64`, then restart Visual Studio) or write the path in the marked line of `RayTracerQt.vcxproj`. The build log shows the Qt folder it used (`Qt: ...`).
+
+Output goes to `ports\windows\build\x64\Release\`. The project runs `windeployqt` after building, so the folder can be zipped and copied to other PCs (the Visual C++ runtime is needed there).
 `rt_cli` (console renderer) and `rtcore` (static library) are in the same solution.
 
 Using CMake instead (Developer PowerShell):
@@ -138,11 +139,12 @@ Qt Creator can also open `ports/qt/CMakeLists.txt` directly for all platforms (c
 プロジェクトは、開いた Visual Studio の標準のツールセット（2022 は v143、2026 は v145）でビルドします。
 
 1. **Visual Studio 2022 または 2026** を「C++ によるデスクトップ開発」付きでインストール
-2. Qt Online Installer で **Qt 6.8 の MSVC 2022 64-bit** をインストール
-3. Visual Studio の「拡張機能 → 拡張機能の管理」で **Qt Visual Studio Tools** を入れ、「拡張機能 → Qt VS Tools → Qt Versions」で Qt のフォルダ（例：`C:\Qt\6.8.3\msvc2022_64`）を **`6.8_msvc2022_64`** という名前で登録（別の名前にしたときは RayTracerQt のプロジェクトのプロパティで *Qt Installation* を変更）
-4. `ports\windows\RayTracer.sln` を開き、**Release | x64** を選び、**RayTracerQt** をスタートアッププロジェクトにして F5
+2. Qt Online Installer で **Qt 6（6.5 以上、6.8 LTS を推奨）の MSVC 2022 64-bit** をインストール。**Qt VS Tools は不要です**
+3. `ports\windows\RayTracer.sln` を開き、**Release | x64** を選び、**RayTracerQt** をスタートアッププロジェクトにして F5
 
-できたものは `ports\windows\build\x64\Release\` に出ます。ビルド後に `windeployqt` が動くので（Qt Deploy）、このフォルダをまとめて別の PC にコピーして使えます（Visual C++ ランタイムが必要）。
+Qt は `C:\Qt\6.x.y\msvc2022_64` から自動で探します（新しい版を優先）。別の場所に入れたときは、環境変数 `QTDIR`（例：`D:\Qt\6.8.3\msvc2022_64`。設定後に Visual Studio を再起動）を設定するか、`RayTracerQt.vcxproj` の「ここに Qt のパスを書く」の行に書いてください。使った Qt のフォルダはビルドの出力に `Qt: ...` と表示されます。
+
+できたものは `ports\windows\build\x64\Release\` に出ます。ビルド後に `windeployqt` が動くので、このフォルダをまとめて別の PC にコピーして使えます（Visual C++ ランタイムが必要）。
 CMake でのビルド方法は上の英語の欄を参照してください。
 
 ### Linux

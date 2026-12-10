@@ -53,7 +53,7 @@ macOS の SwiftUI 版からも、この共通コアを呼べるようにする�
 
 ### 段階 3 — Windows（Qt 6）
 
-- [x] Visual Studio 2022 のソリューション `ports/windows/RayTracer.sln`（Qt VS Tools、rtcore / rt_cli / RayTracerQt の 3 プロジェクト）
+- [x] Visual Studio 2022 のソリューション `ports/windows/RayTracer.sln`（Qt VS Tools 不要・Qt を自動検出、rtcore / rt_cli / RayTracerQt の 3 プロジェクト。VS 2022 / 2026）
 - [x] Qt Quick のメイン画面（シーンを開く・サンプル・プレビュー/中/最高・保存・時刻・PNG 連番・ログ・日本語/English）
 - [ ] Windows 実機でのビルドと確認
 
