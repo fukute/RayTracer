@@ -35,7 +35,8 @@ macOS keeps the current SwiftUI edition for now (the Qt edition also builds on m
 - [x] `ports/cli`: command-line renderer `rt_cli` (still images and PNG sequences)
 - [x] glTF / GLB, denoising, adaptive sampling
 - [x] GPU: OpenGL 4.3 / ES 3.1 compute shaders (Windows, Linux, Android; older GPUs such as the GeForce GT 650M included)
-- [ ] MP4, camera-work generation, `.anim.json`, space battle scene, editors
+- [x] MP4 (Windows: Media Foundation / others: ffmpeg), camera-work generation, `.anim.json`, space battle scene, playback
+- [ ] Scene editor, glTF editor
 - [ ] GPU on iPhone / iPad (Metal)
 
 | Part | Now (Swift) | Portable core |

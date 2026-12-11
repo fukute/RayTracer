@@ -35,7 +35,8 @@ macOS は当面、今の SwiftUI 版を続けます（Qt 版も macOS でビル�
 - [x] `ports/cli`：コマンドライン版 `rt_cli`（静止画・PNG 連番）
 - [x] glTF / GLB、ノイズ除去、適応サンプリング
 - [x] GPU：OpenGL 4.3 / ES 3.1 のコンピュートシェーダ（Windows・Linux・Android。GeForce GT 650M などの古い GPU も対象）
-- [ ] MP4、カメラワークの自動生成、`.anim.json`、宇宙戦闘シーン、エディタ
+- [x] MP4（Windows: Media Foundation / その他: ffmpeg）、カメラワークの自動生成、`.anim.json`、宇宙戦闘シーン、再生
+- [ ] シーンエディタ、glTF エディタ
 - [ ] iPhone / iPad の GPU（Metal）
 
 Qt で各プラットフォームに移植するため、画面以外の処理を **C++17（または C++20）** の共通ライブラリにまとめます。

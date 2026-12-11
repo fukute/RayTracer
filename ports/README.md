@@ -26,8 +26,12 @@
 - **Denoising** (edge-preserving À-Trous) and **adaptive sampling**
 - **GPU path tracing** with OpenGL 4.3 compute shaders (OpenGL ES 3.1 on mobile). Works on older GPUs such as the GeForce GT 650M; laptops are asked to use the discrete GPU. Falls back to the CPU when the GPU is not available
 
+- **MP4 (H.264) export**: Media Foundation on Windows (built in), the `ffmpeg` command on Linux / macOS
+- **Camera work** (9 kinds, same as the macOS edition), **motion files** (`.anim.json`, same format), saving the scene, **playback** at preview quality
+- **Space battle scene** (same design as the macOS edition)
+
 ### Not yet
-MP4, camera-work generation, motion files (`.anim.json`), the space battle generator, the scene editor and the glTF editor, Metal on iPhone / iPad (see [ROADMAP.en.md](../ROADMAP.en.md)).
+The scene editor and the glTF editor, Metal on iPhone / iPad, MP4 on Android / iOS (see [ROADMAP.en.md](../ROADMAP.en.md)).
 
 ## Requirements
 - **Qt 6.4 or later** with Qt Quick and Qt Quick Controls (6.8 LTS recommended)
@@ -136,7 +140,11 @@ Qt Creator can also open `ports/qt/CMakeLists.txt` directly for all platforms (c
 - **ノイズ除去**（輪郭を保つ À-Trous）と**適応サンプリング**
 - **GPU パストレーシング**（OpenGL 4.3 のコンピュートシェーダ。モバイルは OpenGL ES 3.1）。GeForce GT 650M のような古い GPU でも動きます。ノート PC では性能の高い GPU を使うよう指定。GPU が使えないときは CPU で描きます
 
-まだ：MP4、カメラワークの自動生成、動きのファイル（`.anim.json`）、宇宙戦闘シーンの生成、シーンエディタ、glTF エディタ、iPhone / iPad の Metal（[ROADMAP.md](../ROADMAP.md)）。
+- **MP4（H.264）の書き出し**：Windows は Media Foundation（標準で入っている）、Linux / macOS は `ffmpeg` コマンド
+- **カメラワークの自動生成**（macOS 版と同じ 9 種類）、**動きのファイル**（`.anim.json`、同じ形式）、シーンの保存、プレビュー画質での**再生**
+- **宇宙戦闘シーンの生成**（macOS 版と同じ設計）
+
+まだ：シーンエディタ、glTF エディタ、iPhone / iPad の Metal、Android / iOS の MP4（[ROADMAP.md](../ROADMAP.md)）。
 
 ### 必要なもの
 - **Qt 6.4 以上**（Qt Quick・Qt Quick Controls を含む。6.8 LTS を推奨）、CMake 3.21 以上、C++17 のコンパイラ
