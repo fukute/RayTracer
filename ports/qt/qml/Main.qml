@@ -65,6 +65,11 @@ ApplicationWindow {
         onAccepted: rc.saveScene(selectedFile)
     }
     FolderDialog {
+        id: battleDialog
+        title: qsTr("宇宙戦闘シーンの保存先")
+        onAccepted: rc.generateSpaceBattle(selectedFolder)
+    }
+    FolderDialog {
         id: folderDialog
         title: qsTr("フレームを保存するフォルダを選択")
         onAccepted: rc.exportAnimation(selectedFolder)
@@ -95,6 +100,11 @@ ApplicationWindow {
                             text: modelData
                             onTriggered: rc.openSample(modelData)
                         }
+                    }
+                    MenuSeparator {}
+                    MenuItem {
+                        text: qsTr("宇宙戦闘シーンを生成…")
+                        onTriggered: rc.isMobile ? rc.generateSpaceBattle("") : battleDialog.open()
                     }
                 }
             }

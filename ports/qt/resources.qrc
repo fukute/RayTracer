@@ -3,6 +3,12 @@
         <file>qml/Main.qml</file>
         <file>i18n/en.json</file>
         <file>gpu/pathtrace.comp</file>
+        <file alias="space_battle/space_battle.json">../../example_scenes/space_battle/space_battle.json</file>
+        <file alias="space_battle/ships/a_cruiser.glb">../../example_scenes/space_battle/ships/a_cruiser.glb</file>
+        <file alias="space_battle/ships/a_fighter.glb">../../example_scenes/space_battle/ships/a_fighter.glb</file>
+        <file alias="space_battle/ships/d_carrier.glb">../../example_scenes/space_battle/ships/d_carrier.glb</file>
+        <file alias="space_battle/ships/d_fighter.glb">../../example_scenes/space_battle/ships/d_fighter.glb</file>
+        <file alias="space_battle/ships/d_fortress.glb">../../example_scenes/space_battle/ships/d_fortress.glb</file>
         <file>samples/full_scene.json</file>
         <file>samples/showcase_scene.json</file>
         <file>samples/advanced_scene.json</file>

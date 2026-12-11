@@ -98,6 +98,8 @@ public:
     Q_INVOKABLE void saveScene(const QUrl& url);
     /// 再生 (プレビューの画質で、時刻を実時間で進めながら描き続ける) / 停止
     Q_INVOKABLE void play(bool on);
+    /// 宇宙戦闘シーン (macOS 版と同じ設計・同じ乱数) をフォルダに書き出して開く。空ならドキュメント/RayTracer
+    Q_INVOKABLE void generateSpaceBattle(const QUrl& folder);
     QString videoInfo() const;
     Q_INVOKABLE void clearLog();
 

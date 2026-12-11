@@ -8,6 +8,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 #include "rt_gltf.h"
 #include "rt_internal.h"
@@ -76,7 +77,8 @@ struct Scene::Impl {
     }
     void buildMaterials();
     HittablePtr buildShape(const Json& o);
-    std::shared_ptr<GltfInstance> pendingGltf;   // buildShape が glTF を読んだときに入る
+    std::shared_ptr<GltfInstance> pendingGltf;
+    std::set<std::string> loggedFiles;   // buildShape が glTF を読んだときに入る
     void build(World& w, double time) const;
 };
 
@@ -186,8 +188,9 @@ HittablePtr Scene::Impl::buildShape(const Json& o) {
             go.animationSpeed = mc.num("animationSpeed", 1);
             go.loop = mc.flag("loop", true);
             pendingGltf = std::make_shared<GltfInstance>(asset, go);
-            logMessage("🔷 glTF: " + file + "  triangles " + std::to_string(pendingGltf->triangleCount())
-                       + (pendingGltf->clipDuration() > 0 ? "  animation " + std::to_string(pendingGltf->clipDuration()).substr(0, 5) + " s" : ""));
+            if (loggedFiles.insert(file).second)      // 同じファイルを何度も置くとき (宇宙戦闘の戦闘機など) は 1 回だけ
+                logMessage("🔷 glTF: " + file + "  triangles " + std::to_string(pendingGltf->triangleCount())
+                           + (pendingGltf->clipDuration() > 0 ? "  animation " + std::to_string(pendingGltf->clipDuration()).substr(0, 5) + " s" : ""));
             return nullptr;
         }
         std::string err;

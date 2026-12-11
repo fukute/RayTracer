@@ -169,6 +169,28 @@ void RenderController::openSample(const QString& name) {
     loadFromPath(QStringLiteral(":/samples/%1.json").arg(name), name + QStringLiteral(".json"));
 }
 
+void RenderController::generateSpaceBattle(const QUrl& folder) {
+    QString base = folder.isEmpty() ? QString() : localPath(folder);
+    if (base.isEmpty()) {
+        base = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/RayTracer");
+    }
+    const QString dir = base + QStringLiteral("/space_battle_%1").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")));
+    QDir().mkpath(dir + QStringLiteral("/ships"));
+    const QStringList files = {QStringLiteral("space_battle.json"), QStringLiteral("ships/a_cruiser.glb"), QStringLiteral("ships/a_fighter.glb"),
+                               QStringLiteral("ships/d_carrier.glb"), QStringLiteral("ships/d_fighter.glb"), QStringLiteral("ships/d_fortress.glb")};
+    for (const QString& f : files) {
+        const QString dst = dir + QLatin1Char('/') + f;
+        QFile::remove(dst);
+        if (!QFile::copy(QStringLiteral(":/space_battle/") + f, dst)) {
+            appendLog(QStringLiteral("❌ ") + tr("保存エラー: %1").arg(dst));
+            return;
+        }
+        QFile::setPermissions(dst, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
+    }
+    appendLog(QStringLiteral("🚀 ") + tr("宇宙戦闘シーンを作りました: %1").arg(dir));
+    loadFromPath(dir + QStringLiteral("/space_battle.json"), QStringLiteral("space_battle.json"));
+}
+
 void RenderController::reload() {
     if (!scenePath_.isEmpty()) loadFromPath(scenePath_, sceneName_);
 }

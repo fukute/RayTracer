@@ -91,7 +91,8 @@ int main(int argc, char* argv[]) {
         if (a == QLatin1String("--screenshot") && i + 1 < args.size()) shot = args.at(++i);
         else if (a == QLatin1String("--export-mp4") && i + 1 < args.size()) mp4 = args.at(++i);   // 確認用: 読み込み後に MP4 を書き出して終わる
         else if (a == QLatin1String("--camera-work") && i + 1 < args.size()) work = args.at(++i).toInt();   // 確認用
-        else if (a == QLatin1String("--play-test")) playTest = true;                                           // 確認用: 3 秒再生して撮る
+        else if (a == QLatin1String("--play-test")) playTest = true;
+        else if (a == QLatin1String("--space-battle") && i + 1 < args.size()) controller.generateSpaceBattle(QUrl::fromLocalFile(args.at(++i)));                                           // 確認用: 3 秒再生して撮る
         else if (a == QLatin1String("--gpu")) controller.setRenderer(1);
         else if (a == QLatin1String("--cpu")) controller.setRenderer(0);
         else if (a == QLatin1String("--sample") && i + 1 < args.size()) sample = args.at(++i);
