@@ -3,6 +3,7 @@
 // Command-line renderer:
 //   rt_cli scene.json out.png [--time 1.5] [--quality preview|medium|full] [--spp N] [--size WxH] [--threads N]
 //   rt_cli scene.json frames_dir --animation      (PNG 連番 / numbered PNG frames)
+//   rt_cli scene.json movie.mp4 --animation       (MP4 / H.264)
 // =====================================================================
 #include <chrono>
 #include <cstdio>
@@ -10,11 +11,13 @@
 #include <cstring>
 #include <string>
 #include "rt_core.h"
+#include "rt_video.h"
+#include <memory>
 
 int main(int argc, char** argv) {
     if (argc < 3) {
         std::printf("usage: rt_cli scene.json out.png [--time T] [--quality preview|medium|full] [--spp N] [--size WxH] [--threads N] [--no-denoise] [--no-adaptive]\n"
-                    "       rt_cli scene.json out_dir --animation [--quality ...]\n");
+                    "       rt_cli scene.json out_dir|movie.mp4 --animation [--quality ...]\n");
         return 1;
     }
     std::string scenePath = argv[1], out = argv[2];
@@ -50,6 +53,23 @@ int main(int argc, char** argv) {
     rt::AnimationInfo a = scene->animation();
     if (a.duration <= 0) { std::fprintf(stderr, "the scene has no animation\n"); return 4; }
     int frames = std::max(1, (int)(a.duration * a.fps + 0.5));
+    if (out.size() > 4 && out.compare(out.size() - 4, 4, ".mp4") == 0) {   // MP4 に書き出す
+        std::unique_ptr<rt::VideoWriter> vw;
+        std::string used;
+        for (int f = 0; f < frames; ++f) {
+            rt::RenderRequest q = req; q.time = f / a.fps;
+            rt::Image img = r.render(*scene, q, nullptr, nullptr);
+            if (!vw) {
+                vw = rt::VideoWriter::open(out, img.width, img.height, a.fps, 0, &err, &used);
+                if (!vw) { std::fprintf(stderr, "MP4: %s\n", err.c_str()); return 5; }
+            }
+            if (!vw->addFrame(rt::toRGBA8(img, scene->settings()).data())) { std::fprintf(stderr, "MP4: write failed\n"); return 5; }
+            std::printf("\rframe %d / %d", f + 1, frames); std::fflush(stdout);
+        }
+        bool ok = vw->finish();
+        std::printf("\n%s (%s)%s\n", out.c_str(), used.c_str(), ok ? "" : "  (finish failed)");
+        return ok ? 0 : 5;
+    }
     for (int f = 0; f < frames; ++f) {
         char name[64]; std::snprintf(name, sizeof name, "/frame_%04d.png", f);
         if (!renderOne(f / a.fps, out + name)) return 3;

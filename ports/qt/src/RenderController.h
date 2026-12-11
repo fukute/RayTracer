@@ -79,6 +79,14 @@ public:
     Q_INVOKABLE QString defaultImagePath() const;
     /// アニメーションを PNG 連番で書き出す (folder が空なら既定のフォルダ)
     Q_INVOKABLE void exportAnimation(const QUrl& folder);
+    /// MP4 (H.264) で書き出す。url が空なら「ムービー」フォルダ
+    Q_INVOKABLE void exportVideo(const QUrl& url);
+    /// 書き出しの画質 (0 プレビュー, 1 ミディアム, 2 フル品質)
+    Q_PROPERTY(int exportQuality READ exportQuality WRITE setExportQuality NOTIFY optionsChanged)
+    int exportQuality() const { return exportQuality_; }
+    void setExportQuality(int q);
+    Q_PROPERTY(QString videoInfo READ videoInfo CONSTANT)
+    QString videoInfo() const;
     Q_INVOKABLE void clearLog();
 
     void appendLog(const QString& line);
@@ -104,6 +112,9 @@ private:
     int jobId_ = 0;
     bool denoise_ = true, adaptive_ = true;
     int renderer_ = 0;
+    int exportQuality_ = 2;
+    /// アニメーションの全フレームを描いて frame(i, 画像) に渡す
+    void exportFrames(const QString& what, std::function<bool(int, const rt::Image&)> frame, std::function<bool()> done);
     QString gpuInfo_;
     /// 選んでいるレンダラで 1 枚描く (GPU が使えなければ CPU)。描画スレッドから呼ぶ
     rt::Image renderFrame(const rt::Scene& scene, const rt::RenderRequest& req,

@@ -3,6 +3,7 @@
 // RayTracer, Qt 6 edition. The UI is Qt Quick (QML), the renderer is the portable C++ core.
 // =====================================================================
 #include <cstring>
+#include <memory>
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
@@ -82,10 +83,11 @@ int main(int argc, char* argv[]) {
     //   RayTracer --sample full_scene --lang en --screenshot shot.png
     //                                                 … 動作確認用: サンプルを描いて画面を保存して終了
     const QStringList args = app.arguments();
-    QString shot, sample;
+    QString shot, sample, mp4;
     for (int i = 1; i < args.size(); ++i) {
         const QString a = args.at(i);
         if (a == QLatin1String("--screenshot") && i + 1 < args.size()) shot = args.at(++i);
+        else if (a == QLatin1String("--export-mp4") && i + 1 < args.size()) mp4 = args.at(++i);   // 確認用: 読み込み後に MP4 を書き出して終わる
         else if (a == QLatin1String("--gpu")) controller.setRenderer(1);
         else if (a == QLatin1String("--cpu")) controller.setRenderer(0);
         else if (a == QLatin1String("--sample") && i + 1 < args.size()) sample = args.at(++i);
@@ -100,6 +102,15 @@ int main(int argc, char* argv[]) {
         else if (!a.startsWith(QLatin1String("-"))) controller.openScene(QUrl::fromLocalFile(a));
     }
     if (!sample.isEmpty()) controller.openSample(sample);
+    if (!mp4.isEmpty()) {
+        controller.setExportQuality(0);
+        auto stage = std::make_shared<int>(0);
+        QObject::connect(&controller, &RenderController::renderingChanged, &app, [&, stage]() {
+            if (controller.rendering()) return;
+            if ((*stage)++ == 0) QTimer::singleShot(0, &app, [&]() { controller.exportVideo(QUrl::fromLocalFile(mp4)); });
+            else if (*stage == 2) QTimer::singleShot(0, &app, [&]() { app.quit(); });
+        });
+    }
     if (!shot.isEmpty()) {
         auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
         QObject::connect(&controller, &RenderController::renderingChanged, &app, [&, window]() {

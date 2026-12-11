@@ -74,6 +74,7 @@
     <ClCompile Include="..\core\src\rt_render.cpp" />
     <ClCompile Include="..\core\src\rt_gltf.cpp" />
     <ClCompile Include="..\core\src\rt_gpu.cpp" />
+    <ClCompile Include="..\core\src\rt_video.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\core\src\rt_core.h" />
@@ -81,6 +82,7 @@
     <ClInclude Include="..\core\src\rt_math.h" />
     <ClInclude Include="..\core\src\rt_json.h" />
     <ClInclude Include="..\core\src\rt_gltf.h" />
+    <ClInclude Include="..\core\src\rt_video.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

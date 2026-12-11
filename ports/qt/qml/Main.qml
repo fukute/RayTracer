@@ -34,6 +34,14 @@ ApplicationWindow {
         defaultSuffix: "png"
         onAccepted: rc.saveImage(selectedFile)
     }
+    FileDialog {
+        id: videoDialog
+        title: qsTr("MP4 で書き出し")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "mp4"
+        nameFilters: [qsTr("MP4 動画 (*.mp4)")]
+        onAccepted: rc.exportVideo(selectedFile)
+    }
     FolderDialog {
         id: folderDialog
         title: qsTr("フレームを保存するフォルダを選択")
@@ -266,14 +274,33 @@ ApplicationWindow {
                             font.pixelSize: 12
                             opacity: 0.8
                         }
-                        Button {
-                            text: qsTr("PNG 連番で書き出し…")
-                            enabled: !rc.rendering
+                        RowLayout {
                             Layout.fillWidth: true
-                            onClicked: rc.isMobile ? rc.exportAnimation("") : folderDialog.open()
+                            Label { text: qsTr("書き出しの画質") }
+                            ComboBox {
+                                Layout.fillWidth: true
+                                model: [qsTr("プレビュー"), qsTr("ミディアム"), qsTr("フル品質")]
+                                currentIndex: rc.exportQuality
+                                onActivated: (i) => rc.exportQuality = i
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button {
+                                text: qsTr("MP4 で書き出し…")
+                                enabled: !rc.rendering
+                                Layout.fillWidth: true
+                                onClicked: rc.isMobile ? rc.exportVideo("") : videoDialog.open()
+                            }
+                            Button {
+                                text: qsTr("PNG 連番…")
+                                enabled: !rc.rendering
+                                Layout.fillWidth: true
+                                onClicked: rc.isMobile ? rc.exportAnimation("") : folderDialog.open()
+                            }
                         }
                         Label {
-                            text: qsTr("MP4 の書き出しは今後対応予定です (FFmpeg)。")
+                            text: qsTr("MP4: %1").arg(rc.videoInfo)
                             font.pixelSize: 11
                             opacity: 0.6
                             wrapMode: Text.WordWrap

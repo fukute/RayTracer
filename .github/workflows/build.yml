@@ -36,6 +36,12 @@ jobs:
         run: |
           ports\windows\build\x64\Release\rt_cli.exe ports\qt\samples\full_scene.json test.png --quality preview
           if (!(Test-Path test.png)) { exit 1 }
+      - name: MP4 test (Media Foundation)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          ports\windows\build\x64\Release\rt_cli.exe ports\qt\samples\showcase_scene.json test.mp4 --animation --quality preview --spp 1
+          Get-Item test.mp4 | Format-List Name, Length
       - name: Package
         shell: pwsh
         run: |
@@ -73,6 +79,9 @@ jobs:
       - name: Smoke test
         run: |
           ./build-cli/rt_cli ports/qt/samples/full_scene.json test.png --quality preview
+          sudo apt-get install -y ffmpeg
+          ./build-cli/rt_cli ports/qt/samples/showcase_scene.json test.mp4 --animation --quality preview --spp 1
+          ffprobe -v error -show_entries stream=codec_name,nb_frames test.mp4
           QT_QPA_PLATFORM=offscreen ./build/RayTracer --sample full_scene --screenshot shot.png
           test -s shot.png
       - uses: actions/upload-artifact@v4

@@ -3,6 +3,8 @@
 // =====================================================================
 #include "RenderController.h"
 #include "GpuTracer.h"
+#include "rt_video.h"
+#include <QFileInfo>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -19,6 +21,7 @@ RenderController::RenderController(QObject* parent) : QObject(parent) {
     denoise_ = st.value(QStringLiteral("render/denoise"), true).toBool();
     adaptive_ = st.value(QStringLiteral("render/adaptive"), true).toBool();
     renderer_ = st.value(QStringLiteral("render/renderer"), 0).toInt();
+    exportQuality_ = st.value(QStringLiteral("export/quality"), 2).toInt();
     GpuTracer::instance();      // OpenGL の下書き面は画面のスレッドで作る
     if (renderer_ == 1 && !checkGpu()) renderer_ = 0;
 }
@@ -291,6 +294,62 @@ bool RenderController::saveImage(const QUrl& url) {
     return ok;
 }
 
+void RenderController::setExportQuality(int q) {
+    q = qBound(0, q, 2);
+    if (q == exportQuality_) return;
+    exportQuality_ = q;
+    QSettings().setValue(QStringLiteral("export/quality"), q);
+    emit optionsChanged();
+}
+
+QString RenderController::videoInfo() const {
+    std::string info;
+    rt::VideoWriter::available(&info);
+    return QString::fromStdString(info);
+}
+
+void RenderController::exportFrames(const QString& what, std::function<bool(int, const rt::Image&)> frame, std::function<bool()> done) {
+    auto scene = scene_;
+    const int frames = qMax(1, int(duration() * fps() + 0.5));
+    const double f = fps();
+    appendLog(QStringLiteral("🎬 ") + tr("アニメーション書き出し開始: %1 フレーム → %2").arg(frames).arg(what));
+    setStatus(tr("アニメーションを書き出し中…"));
+    rt::RenderRequest base = baseRequest();
+    base.quality = exportQuality_ == 0 ? rt::Quality::Preview : (exportQuality_ == 1 ? rt::Quality::Medium : rt::Quality::Full);
+    startJob([this, scene, frames, f, what, base, frame, done]() {
+        bool ok = true;
+        QElapsedTimer timer; timer.start();
+        for (int i = 0; i < frames && !cancel_ && ok; ++i) {
+            rt::RenderRequest req = base;
+            req.time = i / f;
+            rt::Image img = renderFrame(*scene, req, [this, i, frames](double p, const rt::Image*) {
+                double total = (i + p) / frames;
+                QMetaObject::invokeMethod(this, [this, total]() { progress_ = total; emit progressChanged(); }, Qt::QueuedConnection);
+            }, nullptr);
+            if (cancel_) break;
+            publish(img);
+            ok = frame(i, img);
+            const double sec = timer.elapsed() / 1000.0;
+            QMetaObject::invokeMethod(this, [this, i, frames, ok, sec]() {
+                if (!ok) appendLog(QStringLiteral("❌ ") + tr("書き出しエラー (フレーム %1)").arg(i + 1));
+                // 残り時間の目安
+                const double left = sec / (i + 1) * (frames - i - 1);
+                setStatus(tr("フレーム %1 / %2 (残り約 %3 秒)").arg(i + 1).arg(frames).arg(left, 0, 'f', 0));
+            }, Qt::QueuedConnection);
+        }
+        bool cancelled = cancel_.load();
+        bool finished = done() && ok && !cancelled;
+        QMetaObject::invokeMethod(this, [this, cancelled, finished, what]() {
+            if (cancelled) { setStatus(tr("停止しました")); appendLog(QStringLiteral("⏹ ") + tr("停止しました")); return; }
+            progress_ = 1; emit progressChanged();
+            setStatus(finished ? tr("完了") : tr("書き出しに失敗しました"));
+            const QString msg = finished ? tr("書き出し完了: %1").arg(what) : tr("書き出しに失敗しました: %1").arg(what);
+            appendLog((finished ? QStringLiteral("✅ ") : QStringLiteral("❌ ")) + msg);
+            emit message(msg);
+        }, Qt::QueuedConnection);
+    });
+}
+
 void RenderController::exportAnimation(const QUrl& folder) {
     if (!scene_ || duration() <= 0) return;
     QString dir = folder.isEmpty() ? QString() : (folder.isLocalFile() ? folder.toLocalFile() : folder.toString());
@@ -301,37 +360,43 @@ void RenderController::exportAnimation(const QUrl& folder) {
     }
     QDir().mkpath(dir);
     auto scene = scene_;
-    const int frames = qMax(1, int(duration() * fps() + 0.5));
+    exportFrames(dir, [scene, dir](int i, const rt::Image& img) {
+        std::vector<unsigned char> px = rt::toRGBA8(img, scene->settings());
+        QImage q(px.data(), img.width, img.height, img.width * 4, QImage::Format_RGBA8888);
+        return q.save(dir + QStringLiteral("/frame_%1.png").arg(i, 4, 10, QLatin1Char('0')), "PNG");
+    }, [] { return true; });
+}
+
+void RenderController::exportVideo(const QUrl& url) {
+    if (!scene_ || duration() <= 0) return;
+    QString path = url.isEmpty() ? QString() : (url.isLocalFile() ? url.toLocalFile() : url.toString());
+    if (path.isEmpty()) {
+        QString base = QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
+        if (base.isEmpty()) base = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        QDir().mkpath(base + QStringLiteral("/RayTracer"));
+        path = base + QStringLiteral("/RayTracer/%1_%2.mp4").arg(QFileInfo(sceneName_).completeBaseName(),
+                                                                 QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")));
+    }
+    if (!path.endsWith(QStringLiteral(".mp4"), Qt::CaseInsensitive)) path += QStringLiteral(".mp4");
+    std::string info;
+    if (!rt::VideoWriter::available(&info)) {
+        const QString msg = tr("MP4 を書き出せません: %1").arg(QString::fromStdString(info));
+        appendLog(QStringLiteral("❌ ") + msg);
+        emit message(msg);
+        return;
+    }
+    auto scene = scene_;
+    auto writer = std::make_shared<std::unique_ptr<rt::VideoWriter>>();
     const double f = fps();
-    appendLog(QStringLiteral("🎬 ") + tr("アニメーション書き出し開始: %1 フレーム → %2").arg(frames).arg(dir));
-    setStatus(tr("アニメーションを書き出し中…"));
-    const rt::RenderRequest base = baseRequest();
-    startJob([this, scene, frames, f, dir, base]() {
-        for (int i = 0; i < frames && !cancel_; ++i) {
-            rt::RenderRequest req = base;
-            req.time = i / f;
-            rt::Image img = renderFrame(*scene, req, [this, i, frames](double p, const rt::Image*) {
-                double total = (i + p) / frames;
-                QMetaObject::invokeMethod(this, [this, total]() { progress_ = total; emit progressChanged(); }, Qt::QueuedConnection);
-            }, nullptr);
-            if (cancel_) break;
-            publish(img);
-            std::vector<unsigned char> px = rt::toRGBA8(img, scene->settings());
-            QImage q(px.data(), img.width, img.height, img.width * 4, QImage::Format_RGBA8888);
-            QString path = dir + QStringLiteral("/frame_%1.png").arg(i, 4, 10, QLatin1Char('0'));
-            bool ok = q.save(path, "PNG");
-            QMetaObject::invokeMethod(this, [this, i, frames, ok, path]() {
-                appendLog(ok ? tr("フレーム %1 / %2 完了").arg(i + 1).arg(frames) : QStringLiteral("❌ ") + tr("保存エラー: %1").arg(path));
-                setStatus(tr("フレーム %1 / %2").arg(i + 1).arg(frames));
-            }, Qt::QueuedConnection);
+    exportFrames(path, [this, scene, writer, path, f](int, const rt::Image& img) {
+        if (!*writer) {
+            std::string err, used;
+            *writer = rt::VideoWriter::open(path.toStdString(), img.width, img.height, f, 0, &err, &used);
+            const QString note = *writer ? QStringLiteral("🎞 MP4 (H.264, %1) %2×%3").arg(QString::fromStdString(used)).arg(img.width & ~1).arg(img.height & ~1)
+                                         : QStringLiteral("❌ MP4: ") + QString::fromStdString(err);
+            QMetaObject::invokeMethod(this, [this, note]() { appendLog(note); }, Qt::QueuedConnection);
+            if (!*writer) return false;
         }
-        bool cancelled = cancel_.load();
-        QMetaObject::invokeMethod(this, [this, cancelled, dir]() {
-            setStatus(cancelled ? tr("停止しました") : tr("完了"));
-            if (!cancelled) {
-                appendLog(QStringLiteral("✅ ") + tr("PNG シーケンス書き出し完了: %1").arg(dir));
-                emit message(tr("PNG シーケンス書き出し完了: %1").arg(dir));
-            }
-        }, Qt::QueuedConnection);
-    });
+        return (*writer)->addFrame(rt::toRGBA8(img, scene->settings()).data());
+    }, [writer]() { return *writer && (*writer)->finish(); });
 }
