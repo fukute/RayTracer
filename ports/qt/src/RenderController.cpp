@@ -5,6 +5,8 @@
 #include "GpuTracer.h"
 #include "rt_video.h"
 #include <QFileInfo>
+#include <QFile>
+#include <cmath>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -190,6 +192,16 @@ void RenderController::finishLoad(std::shared_ptr<rt::Scene> scene, const QStrin
         setStatus(tr("読み込みエラー: %1").arg(err));
         return;
     }
+    // カメラワークなどで付けた動きは、同じファイルを読み直しても付け直す
+    if (!motionOverlay_.isEmpty() && motionOverlayPath_ == path) {
+        std::string sum, err;
+        if (auto s2 = rt::motion::applyMotion(*scene, motionOverlay_.toStdString(), &sum, &err)) {
+            scene = s2;
+            appendLog(QStringLiteral("🎥 ") + tr("付けた動きを付け直しました"));
+        }
+    } else {
+        motionOverlay_.clear();
+    }
     scene_ = scene;
     scenePath_ = path;
     sceneName_ = displayName;
@@ -219,6 +231,7 @@ void RenderController::startJob(std::function<void()> job) {
 
 void RenderController::finishJob(int id) {
     if (id != jobId_) return;     // 後から始めた仕事がまだ動いている
+    if (playing_) { playing_ = false; emit playingChanged(); setStatus(tr("停止しました")); }
     rendering_ = false;
     emit renderingChanged();
 }
@@ -273,6 +286,101 @@ void RenderController::render(int quality) {
 
 void RenderController::cancel() {
     cancel_ = true;
+    if (playing_) { playing_ = false; emit playingChanged(); }
+}
+
+// ---------------------------------------------------------------- 動き (カメラワーク・動きのファイル・再生)
+bool RenderController::hasFloor() const { return scene_ && rt::motion::hasFloor(*scene_); }
+
+QString RenderController::localPath(const QUrl& url) const {
+    return url.isLocalFile() ? url.toLocalFile() : url.toString();
+}
+
+void RenderController::replaceScene(std::shared_ptr<rt::Scene> scene, const QString& summary) {
+    play(false);
+    scene_ = scene;
+    motionOverlay_ = QString::fromStdString(rt::motion::exportMotion(*scene, sceneName_.toStdString()));
+    motionOverlayPath_ = scenePath_;
+    if (time_ > duration()) { time_ = 0; emit timeChanged(); }
+    emit sceneChanged();
+    appendLog(QStringLiteral("🎥 ") + summary);
+    emit message(summary);
+    render(0);
+}
+
+void RenderController::applyCameraWork(int kind, double dur) {
+    if (!scene_) return;
+    std::string sum, err;
+    auto s = rt::motion::applyCameraWork(*scene_, (rt::CameraWork)qBound(0, kind, 8), dur, fps() > 0 ? fps() : 24,
+                                         (uint64_t)QDateTime::currentMSecsSinceEpoch(), &sum, &err);
+    if (!s) { appendLog(QStringLiteral("❌ ") + QString::fromStdString(err)); return; }
+    replaceScene(s, tr("カメラワーク: %1").arg(QString::fromStdString(sum)));
+}
+
+void RenderController::saveMotion(const QUrl& url) {
+    if (!scene_) return;
+    const std::string text = rt::motion::exportMotion(*scene_, QFileInfo(sceneName_).completeBaseName().toStdString());
+    if (text.empty()) { emit message(tr("このシーンには動きがありません")); return; }
+    QString path = localPath(url);
+    if (!path.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive)) path += QStringLiteral(".anim.json");
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(text.data(), (qint64)text.size()) < 0) {
+        appendLog(QStringLiteral("❌ ") + tr("保存エラー: %1").arg(path)); return;
+    }
+    appendLog(QStringLiteral("💾 ") + tr("動きを保存しました: %1").arg(path));
+    emit message(tr("動きを保存しました: %1").arg(path));
+}
+
+void RenderController::loadMotion(const QUrl& url) {
+    if (!scene_) return;
+    QFile f(localPath(url));
+    if (!f.open(QIODevice::ReadOnly)) { appendLog(QStringLiteral("❌ ") + tr("読み込みエラー: %1").arg(f.fileName())); return; }
+    const QByteArray data = f.readAll();
+    std::string sum, err;
+    auto s = rt::motion::applyMotion(*scene_, std::string(data.constData(), (size_t)data.size()), &sum, &err);
+    if (!s) { appendLog(QStringLiteral("❌ ") + QString::fromStdString(err)); emit message(QString::fromStdString(err)); return; }
+    replaceScene(s, tr("動きを読み込みました: %1").arg(QString::fromStdString(sum)));
+}
+
+void RenderController::saveScene(const QUrl& url) {
+    if (!scene_) return;
+    QString path = localPath(url);
+    if (!path.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive)) path += QStringLiteral(".json");
+    const std::string text = rt::motion::sceneText(*scene_);
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(text.data(), (qint64)text.size()) < 0) {
+        appendLog(QStringLiteral("❌ ") + tr("保存エラー: %1").arg(path)); return;
+    }
+    appendLog(QStringLiteral("💾 ") + tr("シーンを保存しました: %1").arg(path));
+    emit message(tr("シーンを保存しました: %1").arg(path));
+}
+
+void RenderController::play(bool on) {
+    if (on == playing_) return;
+    if (!on) { playing_ = false; cancel_ = true; emit playingChanged(); return; }
+    if (!scene_ || duration() <= 0) return;
+    auto scene = scene_;
+    const double dur = duration(), start = time_ >= dur ? 0 : time_;
+    rt::RenderRequest base = baseRequest();
+    base.quality = rt::Quality::Preview;
+    base.samplesPerPixel = 2;
+    base.adaptive = false;
+    startJob([this, scene, dur, start, base]() {
+        // 1 フレーム描くごとに、かかった実時間だけ時刻を進める (遅いときはフレームを飛ばす)
+        QElapsedTimer clock; clock.start();
+        while (!cancel_) {
+            const double t = std::fmod(start + clock.elapsed() / 1000.0, dur);
+            rt::RenderRequest req = base;
+            req.time = t;
+            rt::Image img = renderFrame(*scene, req, nullptr, nullptr);
+            if (cancel_) break;
+            publish(img);
+            QMetaObject::invokeMethod(this, [this, t]() { time_ = t; emit timeChanged(); }, Qt::QueuedConnection);
+        }
+    });
+    playing_ = true;
+    emit playingChanged();
+    setStatus(tr("再生中 (プレビューの画質)"));
 }
 
 // ---------------------------------------------------------------- 保存

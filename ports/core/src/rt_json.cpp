@@ -1,4 +1,6 @@
 #include "rt_json.h"
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -160,6 +162,91 @@ const Json& Json::operator[](const std::string& key) const {
     for (auto& kv : obj_) if (kv.first == key) return kv.second;
     return nullJson();
 }
+Json& Json::set(const std::string& key, Json v) {
+    if (type_ != Type::Object) *this = object();
+    for (auto& kv : obj_) if (kv.first == key) { kv.second = std::move(v); return kv.second; }
+    obj_.emplace_back(key, std::move(v));
+    return obj_.back().second;
+}
+
+void Json::remove(const std::string& key) {
+    for (size_t i = 0; i < obj_.size(); ++i) if (obj_[i].first == key) { obj_.erase(obj_.begin() + (long)i); return; }
+}
+
+Json& Json::at(const std::string& key) {
+    if (type_ != Type::Object) *this = object();
+    for (auto& kv : obj_) if (kv.first == key) return kv.second;
+    obj_.emplace_back(key, Json());
+    return obj_.back().second;
+}
+
+static void dumpString(std::string& out, const std::string& s) {
+    out.push_back('"');
+    for (unsigned char c : s) {
+        switch (c) {
+        case '"': out += "\\\""; break;
+        case '\\': out += "\\\\"; break;
+        case '\n': out += "\\n"; break;
+        case '\r': out += "\\r"; break;
+        case '\t': out += "\\t"; break;
+        default:
+            if (c < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", c); out += b; }
+            else out.push_back((char)c);
+        }
+    }
+    out.push_back('"');
+}
+
+void Json::dumpTo(std::string& out, int indent, int depth) const {
+    auto nl = [&](int d) { if (indent > 0) { out.push_back('\n'); out.append((size_t)(d * indent), ' '); } };
+    switch (type_) {
+    case Type::Null: out += "null"; break;
+    case Type::Bool: out += b_ ? "true" : "false"; break;
+    case Type::Number: {
+        char b[40];
+        if (std::isfinite(num_) && num_ == (double)(long long)num_ && std::fabs(num_) < 1e15) std::snprintf(b, sizeof b, "%lld", (long long)num_);
+        else if (std::isfinite(num_)) std::snprintf(b, sizeof b, "%.10g", num_);
+        else std::snprintf(b, sizeof b, "0");
+        out += b;
+        break;
+    }
+    case Type::String: dumpString(out, str_); break;
+    case Type::Array: {
+        // 数だけの短い配列 (座標など) は 1 行に
+        bool flat = arr_.size() <= 4;
+        for (auto& v : arr_) if (!v.isNumber()) flat = false;
+        out.push_back('[');
+        for (size_t i = 0; i < arr_.size(); ++i) {
+            if (i) out += flat || indent == 0 ? ", " : ",";
+            if (!flat) nl(depth + 1);
+            arr_[i].dumpTo(out, indent, depth + 1);
+        }
+        if (!flat && !arr_.empty()) nl(depth);
+        out.push_back(']');
+        break;
+    }
+    case Type::Object: {
+        out.push_back('{');
+        for (size_t i = 0; i < obj_.size(); ++i) {
+            if (i) out.push_back(',');
+            nl(depth + 1);
+            dumpString(out, obj_[i].first);
+            out += indent > 0 ? ": " : ":";
+            obj_[i].second.dumpTo(out, indent, depth + 1);
+        }
+        if (!obj_.empty()) nl(depth);
+        out.push_back('}');
+        break;
+    }
+    }
+}
+
+std::string Json::dump(int indent) const {
+    std::string out;
+    dumpTo(out, indent, 0);
+    return out;
+}
+
 const Json& Json::operator[](size_t i) const {
     if (type_ != Type::Array || i >= arr_.size()) return nullJson();
     return arr_[i];

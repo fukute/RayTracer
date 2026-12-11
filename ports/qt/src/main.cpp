@@ -84,10 +84,14 @@ int main(int argc, char* argv[]) {
     //                                                 … 動作確認用: サンプルを描いて画面を保存して終了
     const QStringList args = app.arguments();
     QString shot, sample, mp4;
+    int work = -1;
+    bool playTest = false;
     for (int i = 1; i < args.size(); ++i) {
         const QString a = args.at(i);
         if (a == QLatin1String("--screenshot") && i + 1 < args.size()) shot = args.at(++i);
         else if (a == QLatin1String("--export-mp4") && i + 1 < args.size()) mp4 = args.at(++i);   // 確認用: 読み込み後に MP4 を書き出して終わる
+        else if (a == QLatin1String("--camera-work") && i + 1 < args.size()) work = args.at(++i).toInt();   // 確認用
+        else if (a == QLatin1String("--play-test")) playTest = true;                                           // 確認用: 3 秒再生して撮る
         else if (a == QLatin1String("--gpu")) controller.setRenderer(1);
         else if (a == QLatin1String("--cpu")) controller.setRenderer(0);
         else if (a == QLatin1String("--sample") && i + 1 < args.size()) sample = args.at(++i);
@@ -102,6 +106,20 @@ int main(int argc, char* argv[]) {
         else if (!a.startsWith(QLatin1String("-"))) controller.openScene(QUrl::fromLocalFile(a));
     }
     if (!sample.isEmpty()) controller.openSample(sample);
+    if (work >= 0 || playTest) {
+        auto once = std::make_shared<bool>(false);
+        QObject::connect(&controller, &RenderController::sceneChanged, &app, [&, once, work, playTest]() {
+            if (*once || !controller.sceneLoaded()) return;
+            *once = true;
+            QTimer::singleShot(300, &app, [&, work, playTest]() {
+                if (work >= 0) controller.applyCameraWork(work, 8);
+                if (playTest) QTimer::singleShot(800, &app, [&]() {
+                    controller.play(true);
+                    QTimer::singleShot(3000, &app, [&]() { controller.play(false); });
+                });
+            });
+        });
+    }
     if (!mp4.isEmpty()) {
         controller.setExportQuality(0);
         auto stage = std::make_shared<int>(0);

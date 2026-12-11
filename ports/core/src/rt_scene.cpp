@@ -201,7 +201,7 @@ HittablePtr Scene::Impl::buildShape(const Json& o) {
 }
 
 /// 時刻 time の物体の位置・回転・拡大
-static void objectTRS(const Json& o, double time, Vec3& p, Vec3& r, Vec3& s) {
+void objectTRS(const Json& o, double time, Vec3& p, Vec3& r, Vec3& s) {
     const Json& tr = o["transform"];
     p = v3(tr["position"], Vec3()); r = v3(tr["rotation"], Vec3()); s = v3(tr["scale"], Vec3(1, 1, 1));
     const Json& an = o["animation"];
@@ -279,7 +279,10 @@ void Scene::Impl::build(World& w, double time) const {
 }
 
 /// カメラ (時刻 time の位置・注視点・上)
-static void cameraAt(const Json& c, double time, Vec3& pos, Vec3& target, Vec3& up) {
+const Json& sceneRoot(const Scene& s) { return s.impl->root; }
+const std::string& sceneBasePath(const Scene& s) { return s.impl->basePath; }
+
+void cameraAt(const Json& c, double time, Vec3& pos, Vec3& target, Vec3& up) {
     pos = v3(c["position"], Vec3(0, 1, 5)); target = v3(c["target"], Vec3()); up = v3(c["up"], Vec3(0, 1, 0));
     const Json& an = c["animation"];
     if (!an.isObject() || an["keyframes"].size() == 0) return;

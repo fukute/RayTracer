@@ -266,5 +266,10 @@ void computeFeatures(const World& w, int W, int H, int threads, Features& f);
 void denoiseImage(std::vector<float>& rgb, const std::vector<float>& var, const Features& f, int W, int H, int threads);
 void buildWorld(const Scene& s, double time, World& w, double aspect);
 void resolveSize(const Scene& scene, const RenderRequest& req, int& W, int& H, int& spp);
+// シーンの JSON から時刻 time の物体・カメラ (rt_scene.cpp)
+void objectTRS(const Json& o, double time, Vec3& p, Vec3& r, Vec3& s);
+void cameraAt(const Json& c, double time, Vec3& pos, Vec3& target, Vec3& up);
+const Json& sceneRoot(const Scene& s);
+const std::string& sceneBasePath(const Scene& s);
 
 }  // namespace rt

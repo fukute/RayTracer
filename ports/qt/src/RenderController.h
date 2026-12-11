@@ -86,6 +86,18 @@ public:
     int exportQuality() const { return exportQuality_; }
     void setExportQuality(int q);
     Q_PROPERTY(QString videoInfo READ videoInfo CONSTANT)
+    Q_PROPERTY(bool hasFloor READ hasFloor NOTIFY sceneChanged)
+    Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
+    bool hasFloor() const;
+    bool playing() const { return playing_; }
+    /// カメラワークを付ける (kind は rt::CameraWork の番号)
+    Q_INVOKABLE void applyCameraWork(int kind, double duration);
+    /// 動きのファイル (.anim.json) を保存 / 読み込み、シーン (.json) を保存
+    Q_INVOKABLE void saveMotion(const QUrl& url);
+    Q_INVOKABLE void loadMotion(const QUrl& url);
+    Q_INVOKABLE void saveScene(const QUrl& url);
+    /// 再生 (プレビューの画質で、時刻を実時間で進めながら描き続ける) / 停止
+    Q_INVOKABLE void play(bool on);
     QString videoInfo() const;
     Q_INVOKABLE void clearLog();
 
@@ -101,6 +113,7 @@ signals:
     void logChanged();
     void message(const QString& text);
     void optionsChanged();
+    void playingChanged();
 
 private:
     void loadFromPath(const QString& path, const QString& displayName);
@@ -113,6 +126,11 @@ private:
     bool denoise_ = true, adaptive_ = true;
     int renderer_ = 0;
     int exportQuality_ = 2;
+    bool playing_ = false;
+    QString motionOverlay_;       // カメラワークなどで付けた動き (リロードしても付け直す)
+    QString motionOverlayPath_;
+    void replaceScene(std::shared_ptr<rt::Scene> scene, const QString& summary);
+    QString localPath(const QUrl& url) const;
     /// アニメーションの全フレームを描いて frame(i, 画像) に渡す
     void exportFrames(const QString& what, std::function<bool(int, const rt::Image&)> frame, std::function<bool()> done);
     QString gpuInfo_;

@@ -75,6 +75,7 @@
     <ClCompile Include="..\core\src\rt_gltf.cpp" />
     <ClCompile Include="..\core\src\rt_gpu.cpp" />
     <ClCompile Include="..\core\src\rt_video.cpp" />
+    <ClCompile Include="..\core\src\rt_motion.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\core\src\rt_core.h" />

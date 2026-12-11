@@ -13,6 +13,7 @@
 // =====================================================================
 #pragma once
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -96,6 +97,23 @@ public:
                  const std::function<void(double, const Image*)>& progress,
                  const std::atomic<bool>* cancel);
 };
+
+// ---------------------------------------------------------------- 動き (カメラワーク・動きのファイル)
+/// カメラワークの種類 (macOS 版 CameraWork.swift と同じ)
+enum class CameraWork { Orbit, Spin, OrbitSpin, Dynamic, Spiral, Flyby, Random, Sphere, Tumble };
+namespace motion {
+/// 床 (表示中の平面) があるか。床があるシーンでは Sphere / Tumble は使わない
+bool hasFloor(const Scene& scene);
+/// カメラワークを付けた新しいシーン。Sphere / Tumble は床を隠す。summary に説明 (英語の短い文)
+std::shared_ptr<Scene> applyCameraWork(const Scene& scene, CameraWork kind, double duration, double fps,
+                                       uint64_t seed, std::string* summary, std::string* error);
+/// 今のシーンの JSON (保存用)
+std::string sceneText(const Scene& scene);
+/// シーンの動きだけを .anim.json (macOS 版と同じ形式) の文字列に。動きが無ければ空
+std::string exportMotion(const Scene& scene, const std::string& name);
+/// .anim.json の動きを、名前が同じ物体 (無ければ同じ番号) とカメラ・光源に付けた新しいシーン
+std::shared_ptr<Scene> applyMotion(const Scene& scene, const std::string& animText, std::string* summary, std::string* error);
+}  // namespace motion
 
 // ---------------------------------------------------------------- GPU 用
 /// GPU に送るためにシーンを「焼いた」もの (すべての形を三角形 + BVH に、材質・光源・空・カメラを数の並びに)。

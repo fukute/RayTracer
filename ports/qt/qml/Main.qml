@@ -42,6 +42,28 @@ ApplicationWindow {
         nameFilters: [qsTr("MP4 動画 (*.mp4)")]
         onAccepted: rc.exportVideo(selectedFile)
     }
+    FileDialog {
+        id: motionSaveDialog
+        title: qsTr("動きを保存")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "anim.json"
+        nameFilters: [qsTr("動きのファイル (*.anim.json)")]
+        onAccepted: rc.saveMotion(selectedFile)
+    }
+    FileDialog {
+        id: motionOpenDialog
+        title: qsTr("動きを読み込む")
+        nameFilters: [qsTr("動きのファイル (*.anim.json)"), qsTr("すべてのファイル (*)")]
+        onAccepted: rc.loadMotion(selectedFile)
+    }
+    FileDialog {
+        id: sceneSaveDialog
+        title: qsTr("シーンを保存")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "json"
+        nameFilters: [qsTr("JSON シーン (*.json)")]
+        onAccepted: rc.saveScene(selectedFile)
+    }
     FolderDialog {
         id: folderDialog
         title: qsTr("フレームを保存するフォルダを選択")
@@ -252,11 +274,64 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 8
                     Layout.rightMargin: 8
-                    visible: rc.sceneLoaded && rc.duration > 0
+                    visible: rc.sceneLoaded
                     ColumnLayout {
                         anchors.fill: parent
+                        // カメラワークの自動生成
                         RowLayout {
                             Layout.fillWidth: true
+                            ComboBox {
+                                id: workBox
+                                Layout.fillWidth: true
+                                model: [qsTr("カメラが周りを一周"), qsTr("物体がその場で回転"), qsTr("一周 + 物体の回転"),
+                                        qsTr("ダイナミック (一周・上下・寄り引き + 回転)"), qsTr("らせん上昇 (見上げ → 見下ろし)"),
+                                        qsTr("フライバイ (近づいて通り過ぎる)"), qsTr("おまかせ (毎回ちがうアングル)"),
+                                        qsTr("全方向 360° (上・下を通って一回り)"), qsTr("宙返り + 一周 (縦 2 回転)")]
+                                currentIndex: 3
+                            }
+                            SpinBox {
+                                id: workSeconds
+                                from: 2; to: 120; value: 8
+                                editable: true
+                                Layout.preferredWidth: 110
+                                textFromValue: (v) => v + qsTr(" 秒")
+                                valueFromText: (t) => parseInt(t)
+                            }
+                        }
+                        Button {
+                            text: qsTr("カメラワークを付ける")
+                            enabled: !rc.rendering || rc.playing
+                            Layout.fillWidth: true
+                            onClicked: rc.applyCameraWork(workBox.currentIndex, workSeconds.value)
+                            ToolTip.visible: hovered && workBox.currentIndex >= 7 && rc.hasFloor
+                            ToolTip.text: qsTr("床の下も通るので、床は隠します")
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button {
+                                text: rc.playing ? qsTr("⏸ 停止") : qsTr("▶ 再生")
+                                enabled: rc.duration > 0 && (!rc.rendering || rc.playing)
+                                Layout.fillWidth: true
+                                onClicked: rc.play(!rc.playing)
+                            }
+                            Button {
+                                text: qsTr("動き ▾")
+                                enabled: !rc.rendering
+                                Layout.fillWidth: true
+                                onClicked: motionMenu.popup()
+                                Menu {
+                                    id: motionMenu
+                                    MenuItem { text: qsTr("動きを保存 (.anim.json)…"); enabled: rc.duration > 0
+                                               onTriggered: rc.isMobile ? rc.saveMotion("") : motionSaveDialog.open() }
+                                    MenuItem { text: qsTr("動きを読み込む…"); onTriggered: motionOpenDialog.open() }
+                                    MenuSeparator {}
+                                    MenuItem { text: qsTr("シーンを保存 (.json)…"); onTriggered: sceneSaveDialog.open() }
+                                }
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: rc.duration > 0
                             Label { text: qsTr("時刻") }
                             Slider {
                                 id: timeSlider
@@ -270,12 +345,14 @@ ApplicationWindow {
                             Label { text: rc.time.toFixed(2) + " s" }
                         }
                         Label {
+                            visible: rc.duration > 0
                             text: qsTr("長さ %1 秒 / %2 fps / %3 フレーム").arg(rc.duration.toFixed(1)).arg(rc.fps.toFixed(0)).arg(Math.round(rc.duration * rc.fps))
                             font.pixelSize: 12
                             opacity: 0.8
                         }
                         RowLayout {
                             Layout.fillWidth: true
+                            visible: rc.duration > 0
                             Label { text: qsTr("書き出しの画質") }
                             ComboBox {
                                 Layout.fillWidth: true
@@ -286,6 +363,7 @@ ApplicationWindow {
                         }
                         RowLayout {
                             Layout.fillWidth: true
+                            visible: rc.duration > 0
                             Button {
                                 text: qsTr("MP4 で書き出し…")
                                 enabled: !rc.rendering
